@@ -76,7 +76,7 @@
 //                   : "text-gray-700 hover:text-gray-900 "
 //                 }
 //               `}
-              
+
 //             >
 //               {tab.icon}
 //               {tab.label}
@@ -151,24 +151,36 @@ export default function PlatformSettings() {
     { value: "data-backup", label: "Data & Backup", icon: <Database size={16} /> },
   ];
 
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleReset = () => {
+    // Reset all settings to default
+    console.log("Reset settings to default");
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      // Call your API here
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      console.log("Saved successfully");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <div className="w-full p-6 space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Platform Settings</h1>
-        {/* <div className="flex gap-3">
-          <Button
-            variant="outline"
-            className="transform transition duration-200 hover:scale-105 active:scale-95"
-          >
-            <RotateCcw className="h-4 w-4" /> Reset
-          </Button>
-          <Button className="transform transition duration-200 hover:scale-105 active:scale-95">
-            <SaveIcon className="h-4 w-4" /> Save Changes
-          </Button>
-        </div> */}
-        <HeaderButtons />
-      </div>
+        <HeaderButtons
+          onReset={handleReset}
+          onSave={handleSave}
+          isSaving={isSaving}
+        />
+              </div>
 
       <p className="text-gray-600">Configure system-wide settings and preferences</p>
 

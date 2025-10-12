@@ -99,7 +99,7 @@ export function LocalizationSettings() {
                     <SelectTrigger id="default-language" className="w-full">
                         <SelectValue placeholder="Select a language" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="">
                         <SelectItem value="english">English</SelectItem>
                         <SelectItem value="spanish">Spanish</SelectItem>
                         {/* ... other languages */}
@@ -129,7 +129,7 @@ export function LocalizationSettings() {
                         id="arabic-support"
                         defaultChecked={false} // Toggle is off in the image
                         // Add state management handler here
-                        className="bg-gray-800 checked:bg-white checked:text-gray-800"
+                        className="bg-gray-800 checked:bg-white checked:text-gray-800 "
                     />
                 </div>
             </div>

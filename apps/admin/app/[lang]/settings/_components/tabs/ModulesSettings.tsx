@@ -86,7 +86,7 @@ export function ModulesSettings() {
                         <Switch
                             checked={enabledModules[module]}
                             onCheckedChange={(val: boolean) => handleToggle(module, val)}
-                            className="bg-gray-800 checked:bg-white checked:text-gray-800"
+                            // className="bg-gray-800 checked:bg-white checked:text-gray-800"
                         />
 
                     </div>

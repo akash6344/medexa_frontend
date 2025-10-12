@@ -62,7 +62,7 @@ const NumberInputWithControls = ({ label, unit, defaultValue }: { label: string,
 
 // Main component for the Backup Configuration Page
 export function DataBackupSettings() {
-      const [autoBackup, setAutoBackup] = React.useState(false);
+    const [autoBackup, setAutoBackup] = React.useState(false);
 
     return (
         // The main container that mimics the white card in the image
@@ -84,19 +84,12 @@ export function DataBackupSettings() {
                             Enable scheduled automatic backups
                         </p>
                     </div>
-
-                    {/* <Switch
+                    <Switch
                         id="auto-backup-switch"
-                        defaultChecked={false} // Toggle is on in the image
-                        // Add state management handler here
-                        className="bg-gray-800 checked:bg-white checked:text-gray-800"
-                    /> */}
-                     <Switch
-            id="auto-backup-switch"
-            checked={autoBackup}             // controlled state
-            onCheckedChange={setAutoBackup} // update state on toggle
-            className="peer data-[state=checked]:bg-black data-[state=unchecked]:bg-gray-300"
-          />
+                        checked={autoBackup}             // controlled state
+                        onCheckedChange={setAutoBackup} // update state on toggle
+                    // className="peer data-[state=checked]:bg-black data-[state=unchecked]:bg-gray-300"
+                    />
                 </div>
             </div>
 

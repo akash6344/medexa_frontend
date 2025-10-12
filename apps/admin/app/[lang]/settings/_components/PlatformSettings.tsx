@@ -186,17 +186,21 @@ export default function PlatformSettings() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="h-auto p-1 relative flex flex-wrap gap-2 border-b bg-gray-100 rounded-xl overflow-hidden w-full">
+        <TabsList
+        className="w-full gap-2" 
+        // className="h-auto p-1 relative flex flex-wrap gap-2 border-b bg-gray-100 rounded-xl overflow-hidden w-full"
+        >
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
               onClick={() => setActiveTab(tab.value)}
-              className={`cursor-pointer relative flex items-center justify-center gap-2 px-2 py-1 text-sm font-medium transition-all duration-300 ease-in-out rounded-2xl
-                ${activeTab === tab.value
-                  ? "text-gray-900 bg-white scale-110"
-                  : "text-gray-700 hover:text-gray-900 hover:scale-105"
-                }`}
+              className="cursor-pointer"
+              // className={`cursor-pointer relative flex items-center justify-center gap-2 px-2 py-1 text-sm font-medium transition-all duration-300 ease-in-out rounded-2xl
+              //   ${activeTab === tab.value
+              //     ? "text-gray-900 bg-white scale-110"
+              //     : "text-gray-700 hover:text-gray-900 hover:scale-105"
+              //   }`}
             >
               {tab.icon}
               {tab.label}

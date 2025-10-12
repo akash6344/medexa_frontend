@@ -59,7 +59,7 @@ export function SecuritySettings() {
             id="mfa-switch"
             defaultChecked={false} // Toggle is off in the image
             // Add state management handler here
-            className="bg-gray-800 checked:bg-white checked:text-gray-800"
+            // className="bg-gray-800 checked:bg-white checked:text-gray-800"
           />
         </div>
       </div>

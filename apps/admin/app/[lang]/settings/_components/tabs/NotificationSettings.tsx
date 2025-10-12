@@ -48,7 +48,7 @@ const NotificationChannel = ({
         id={`${title.toLowerCase().replace(/\s/g, '-')}-switch`}
         checked={isChecked}
         onCheckedChange={setIsChecked}
-        className="bg-gray-800 checked:bg-white checked:text-gray-800"
+        // className="bg-gray-800 checked:bg-white checked:text-gray-800"
       />
     </div>
   );

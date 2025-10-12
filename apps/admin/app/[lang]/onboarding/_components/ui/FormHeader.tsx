@@ -12,11 +12,14 @@ interface FormHeaderProps {
 
 export const FormHeader = ({ title, backHref = "/" }: FormHeaderProps) => {
   return (
-    <div className="flex items-center gap-2 bg-[#D7ECFF] w-full px-4 py-2 rounded-0 shadow-sm">
+    <div
+     className="flex items-center gap-2  w-full px-4 py-2 rounded-0 shadow-sm">
       {backHref && (
         <Button variant="secondary" asChild className="bg-transparent">
           <Link href={backHref}>
-            <ArrowLeft color="#EE7373" className="size-4" />
+            <ArrowLeft 
+            // color="#EE7373" 
+            className="size-4" />
           </Link>
         </Button>
       )}

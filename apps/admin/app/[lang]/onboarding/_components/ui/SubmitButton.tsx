@@ -46,15 +46,17 @@ export const SubmitButton = ({ loading, isEdit }: SubmitButtonProps) => (
     disabled={loading}
     className="
       relative flex items-center justify-center gap-3
-      bg-gradient-to-r from-green-500 to-green-600
-      hover:from-green-600 hover:to-green-700
-      text-white font-semibold
+     
+      font-semibold
       rounded-full px-6 py-6
       shadow-md
       transition-all duration-300 transform
       cursor-pointer
       hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed
     "
+    //  bg-gradient-to-r from-green-500 to-green-600
+    //   hover:from-green-600 hover:to-green-700
+    //   text-white 
   >
     {loading ? (
       <>

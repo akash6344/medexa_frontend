@@ -14,7 +14,8 @@
     "support": "Ondersteuning",
     "activityLog": "Activiteitenlogboek",
     "application": "Toepassing",
-    "monitoring": "Monitorings"
+    "monitoring": "Monitorings",
+    "settings": "Settings"
   },
   "pages": {
     "overview": {

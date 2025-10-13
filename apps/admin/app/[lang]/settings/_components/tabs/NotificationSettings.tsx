@@ -82,7 +82,7 @@ export function NotificationSettings() {
           title="Push Notifications"
           description="Send browser push notifications"
           defaultChecked={true} // Toggle is on
-          highlighted={true} // Apply the distinct background style
+          // highlighted={true} // Apply the distinct background style
         />
       </div>
     </Card>

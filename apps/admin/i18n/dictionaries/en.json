@@ -14,7 +14,8 @@
     "support": "Support",
     "activityLog": "Activity Log",
     "application": "Application",
-    "monitoring": "Monitoring"
+    "monitoring": "Monitoring",
+    "settings": "Settings"
   },
   "pages": {
     "overview": {

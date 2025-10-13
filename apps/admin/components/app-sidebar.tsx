@@ -5,6 +5,7 @@ import {
   Activity,
   LayoutDashboard,
   Monitor,
+  Settings
 } from "lucide-react"
 
 import {
@@ -58,6 +59,11 @@ export function AppSidebar({ isStandalonePage, dict }: AppSidebarProps) {
       title: dict.nav.monitoring,
       url: "/monitoring",
       icon: Monitor,
+    },
+    {
+      title: dict.nav.settings,
+      url: "/settings",
+      icon: Settings,
     },
   ]
 

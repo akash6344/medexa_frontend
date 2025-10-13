@@ -12,6 +12,8 @@ import {
 import { EllipsisVertical } from "lucide-react"
 import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 import { FilterInput } from "@/components/filter-input"
+import { useRouter } from "next/navigation"
+import { ROUTES } from "@/utils/src/constants/routes"
 
 const items = [
   {
@@ -88,6 +90,10 @@ const items = [
 
 export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
   const t = dict.pages.hospitals.table
+  const router = useRouter()
+  const handleOnboarding =()=>{
+    router.push(ROUTES.ONBOARDING_NEW)
+  }
 
   return (
     <div className="space-y-4 border rounded-xl p-4">
@@ -95,7 +101,7 @@ export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
         <h2 className="text-lg font-medium">{t.activeHospitals}</h2>
         <div className="flex items-center gap-4">
           <FilterInput placeholder={t.searchPlaceholder} />
-          <Button>{t.onboardNew}</Button>
+          <Button onClick={handleOnboarding}>{t.onboardNew}</Button>
         </div>
       </div>
       <Table>

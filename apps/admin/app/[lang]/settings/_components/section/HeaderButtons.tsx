@@ -19,7 +19,7 @@ export default function HeaderButtons({
       {/* Reset Button */}
       <Button
         variant="outline"
-        className="flex items-center gap-2 transition-transform duration-300 hover:scale-105"
+        className="flex items-center gap-2 transition-transform duration-300 hover:scale-105 cursor-pointer"
         onClick={onReset}
         disabled={isSaving} // prevent reset while saving
       >
@@ -29,7 +29,7 @@ export default function HeaderButtons({
 
       {/* Save Button */}
       <Button
-        className="flex items-center gap-2 transition-transform duration-300 hover:scale-105 active:scale-95"
+        className="flex items-center gap-2 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer"
         onClick={onSave}
         disabled={isSaving}
       >

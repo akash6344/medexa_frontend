@@ -128,6 +128,7 @@ import { NotificationSettings } from "./tabs/NotificationSettings";
 import { SecuritySettings } from "./tabs/SecuritySettings";
 import { DataBackupSettings } from "./tabs/DataBackupSettings";
 import HeaderButtons from "./section/HeaderButtons";
+import { Header } from "@/components/header";
 
 export default function PlatformSettings() {
   const searchParams = useSearchParams();
@@ -171,51 +172,54 @@ export default function PlatformSettings() {
   };
 
   return (
-    <div className="w-full p-6 space-y-4">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Platform Settings</h1>
-        <HeaderButtons
-          onReset={handleReset}
-          onSave={handleSave}
-          isSaving={isSaving}
-        />
-              </div>
+    <main className="min-h-svh w-full">
+      <Header />
+      <div className="w-full p-6 space-y-4">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-semibold">Platform Settings</h1>
+          <HeaderButtons
+            onReset={handleReset}
+            onSave={handleSave}
+            isSaving={isSaving}
+          />
+        </div>
 
-      <p className="text-gray-600">Configure system-wide settings and preferences</p>
+        <p className="text-gray-600">Configure system-wide settings and preferences</p>
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList
-        className="w-full gap-2" 
-        // className="h-auto p-1 relative flex flex-wrap gap-2 border-b bg-gray-100 rounded-xl overflow-hidden w-full"
-        >
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              onClick={() => setActiveTab(tab.value)}
-              className="cursor-pointer"
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList
+            className="w-full gap-2"
+          // className="h-auto p-1 relative flex flex-wrap gap-2 border-b bg-gray-100 rounded-xl overflow-hidden w-full"
+          >
+            {tabs.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                onClick={() => setActiveTab(tab.value)}
+                className="cursor-pointer"
               // className={`cursor-pointer relative flex items-center justify-center gap-2 px-2 py-1 text-sm font-medium transition-all duration-300 ease-in-out rounded-2xl
               //   ${activeTab === tab.value
               //     ? "text-gray-900 bg-white scale-110"
               //     : "text-gray-700 hover:text-gray-900 hover:scale-105"
               //   }`}
-            >
-              {tab.icon}
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+              >
+                {tab.icon}
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-        <TabsContent value="general"><GeneralSettings /></TabsContent>
-        <TabsContent value="modules"><ModulesSettings /></TabsContent>
-        <TabsContent value="user-management"><UserManagementSettings /></TabsContent>
-        <TabsContent value="localization"><LocalizationSettings /></TabsContent>
-        <TabsContent value="notifications"><NotificationSettings /></TabsContent>
-        <TabsContent value="security"><SecuritySettings /></TabsContent>
-        <TabsContent value="data-backup"><DataBackupSettings /></TabsContent>
-      </Tabs>
-    </div>
+          <TabsContent value="general"><GeneralSettings /></TabsContent>
+          <TabsContent value="modules"><ModulesSettings /></TabsContent>
+          <TabsContent value="user-management"><UserManagementSettings /></TabsContent>
+          <TabsContent value="localization"><LocalizationSettings /></TabsContent>
+          <TabsContent value="notifications"><NotificationSettings /></TabsContent>
+          <TabsContent value="security"><SecuritySettings /></TabsContent>
+          <TabsContent value="data-backup"><DataBackupSettings /></TabsContent>
+        </Tabs>
+      </div>
+    </main>
   );
 }

@@ -89,10 +89,6 @@ const items = [
 
 export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
   const t = dict.pages.hospitals.table
-  const router = useRouter()
-  const handleOnboarding =()=>{
-    router.push(ROUTES.ONBOARDING_NEW)
-  }
 
   return (
     <div className="space-y-4 border rounded-xl p-4 bg-white">

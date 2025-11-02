@@ -233,13 +233,14 @@ import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { LocaleLink } from "@/components/locale-link"
 import { FilterInput } from "@/components/filter-input"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
-import { EllipsisVertical } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import { EllipsisVertical, Pen, SquarePen } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { createTenantApiClient, type Tenant } from "@/lib/api/tenant"
 import { DataTable } from "@/components/common/data-table"
 import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
+import { ROUTES } from "@/utils/src/constants/routes"
 
 const getStatusBadgeVariant = (status: string) => {
   const statusLower = status.toLowerCase()
@@ -258,9 +259,10 @@ const getStatusBadgeVariant = (status: string) => {
 }
 
 export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
-  const t = dict.pages.hospitals.table
-  const params = useParams<{ lang: string }>()
-  const lang = params?.lang ?? "en"
+  // const t = dict.pages.hospitals.table
+  // const params = useParams<{ lang: string }>()
+  // const lang = params?.lang ?? "en"
+  const langPrefix = dict.pages.hospitals.table
 
   const [tenants, setTenants] = useState<Tenant[]>([])
   const [loading, setLoading] = useState(true)
@@ -305,13 +307,13 @@ export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
     fetchTenants(1, value)
   }
   const columns = [
-    { key: "tenant_key", label: "ID" },
-    { key: "name_en", label: "Hospital Name" },
-    { key: "primary_admin_name", label: "Admin Name" },
-    { key: "primary_admin_email", label: "Email" },
+    { key: "tenant_key", label: langPrefix.lable.id },
+    { key: "name_en", label: langPrefix.lable.hospitalName },
+    { key: "primary_admin_name", label: langPrefix.lable.adminName },
+    { key: "primary_admin_email", label: langPrefix.lable.email },
     {
       key: "status",
-      label: "Status",
+      label: langPrefix.lable.status,
       render: (tenant: Tenant) => (
         <Badge className={getStatusBadgeVariant(tenant.status)}>
           {tenant.status.charAt(0).toUpperCase() + tenant.status.slice(1).toLowerCase()}
@@ -320,24 +322,25 @@ export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
     },
     {
       key: "actions",
-      label: "Action",
-      className: "text-right",
+      label: langPrefix.lable.action,
+      className: "text-left",
       render: (tenant: Tenant) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon-sm" variant="ghost">
+            <Button size="icon-sm" variant="ghost" className="cursor-pointer">
               <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {tenant.status.toLowerCase() === "pending" && (
               <DropdownMenuItem asChild>
-                <LocaleLink href={`/onboarding/modules?hospitalId=${tenant.id}`}>
-                  Get Onboarded
+                <LocaleLink href={`${ROUTES.HOSPITAL_ONBOARDING_EDIT}=${tenant.id}`}>
+                  <SquarePen className="h-5 w-5" />
+                  {langPrefix.action.getOnboarding}
                 </LocaleLink>
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+            <DropdownMenuItem disabled><Pen className="h-5 w-5" />{langPrefix.action.edit}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -346,20 +349,20 @@ export default function HospitalsTable({ dict }: { dict: DictionaryType }) {
 
   return (
     <DataTable
-      title={dict.pages.hospitals.table.activeHospitals}
+      title={langPrefix.activeHospitals}
       columns={columns}
       data={tenants}
       loading={loading}
       error={error}
       searchComponent={
         <FilterInput
-          placeholder={dict.pages.hospitals.table.searchPlaceholder}
+          placeholder={langPrefix.searchPlaceholder}
           onValueChange={handleSearch}
         />
       }
       headerActions={
         <Button className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700" asChild>
-          <LocaleLink href="/create-hospital">{dict.pages.hospitals.table.onboardNew}</LocaleLink>
+          <LocaleLink href="/create-hospital">{langPrefix.onboardNew}</LocaleLink>
         </Button>
       }
       pagination={

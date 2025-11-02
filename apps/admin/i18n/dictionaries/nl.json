@@ -1,5 +1,7 @@
 {
   "common": {
+    "company": "MedExa",
+    "tagline": "Vertrouwd digitaal zorgecosysteem",
     "save": "Opslaan",
     "cancel": "Annuleren",
     "edit": "Bewerken",
@@ -13,14 +15,58 @@
     "hospitals": "Ziekenhuizen",
     "support": "Ondersteuning",
     "activityLog": "Activiteitenlogboek",
-    "application": "Toepassing",
-    "management": "Management",
+    "application": "Dashboard",
+    "management": "Beheer",
     "monitor": "Monitor",
-    "monitoring": "Monitorings"
+    "monitoring": "Monitoring",
+    "signout": "Afmelden"
   },
   "pages": {
     "overview": {
-      "title": "Overzicht"
+      "title": "Overzicht",
+      "headerCards": {
+        "totalHospitals": {
+          "title": "Totaal aantal ziekenhuizen",
+          "supportive": "nieuw deze maand"
+        },
+        "subscriptions": {
+          "title": "Abonnementen",
+          "supportive": "nieuwe klanten"
+        },
+        "monthlyRevenue": {
+          "title": "Maandelijkse omzet",
+          "supportive": "ten opzichte van vorige maand"
+        },
+        "systemUptime": {
+          "title": "Systeem beschikbaarheid",
+          "supportive": "uitvaltijd deze maand"
+        },
+        "supportTickets": {
+          "title": "Ondersteunings tickets",
+          "supportive": "nieuw deze maand"
+        }
+      },
+      "salesRevenue": {
+        "title": "Verkoop & Omzet",
+        "description": "Toont totale verkoop en omzet van de afgelopen 6 maanden",
+        "export": "PDF exporteren"
+      },
+      "systemUpCard": {
+        "title": "Systeem beschikbaarheid",
+        "graphTitle": "Systeem actief",
+        "numberOfUser": "Aantal gebruikers",
+        "peakUser": "Piekgebruikers vandaag"
+      },
+      "recentActivityCard": {
+        "title": "Recente activiteit",
+        "description": "Laatste operaties in ziekenhuizen",
+        "button": "Alles bekijken"
+      },
+      "recentSupportCard": {
+        "title": "Recente ondersteuningstickets",
+        "description": "Laatste ondersteuningsverzoeken",
+        "button": "Alles bekijken"
+      }
     },
     "hospitals": {
       "title": "Ziekenhuisbeheer",
@@ -29,40 +75,93 @@
       "status": "Status",
       "actions": "Acties",
       "table": {
-        "activeHospitals": "Actieve Ziekenhuizen",
-        "onboardNew": "Nieuwe Toevoegen",
-        "searchPlaceholder": "Zoeken op ziekenhuisnaam",
-        "id": "ID",
-        "hospitalName": "Ziekenhuisnaam",
-        "email": "E-mail",
-        "phone": "Telefoon",
-        "modules": "Modules",
-        "subscriptionPlan": "Abonnementsplan",
-        "billingStatus": "Factureringsstatus",
-        "lastLogin": "Laatste Inloggen",
-        "action": "Actie"
+        "activeHospitals": "Actieve ziekenhuizen",
+        "onboardNew": "Nieuw aanmelden",
+        "searchPlaceholder": "Zoek op ziekenhuisnaam",
+        "lable": {
+          "id": "ID",
+          "hospitalName": "Naam van ziekenhuis",
+          "adminName": "Naam van beheerder",
+          "email": "E-mail",
+          "status": "Status",
+          "action": "Actie",
+          "phone": "Telefoon",
+          "modules": "Modules",
+          "subscriptionPlan": "Abonnementsplan",
+          "billingStatus": "Factureringsstatus",
+          "lastLogin": "Laatste aanmelding"
+        },
+        "action": {
+          "getOnboarding": "Aanmelden",
+          "edit": "Bewerken"
+        }
       },
       "information": {
         "title": "Ziekenhuisinformatie",
         "overview": "Overzicht",
         "logo": "Logo",
-        "businessDetails": "Ziekenhuisdetails",
-        "adminDetails": "Admindetails",
-        "modulesAssigned": "Modules toegewezen",
+        "businessDetails": "Bedrijfsgegevens",
+        "adminDetails": "Beheerdersgegevens",
+        "modulesAssigned": "Toegewezen modules",
         "credentials": "Referenties/Toegang"
       }
     },
     "support": {
-      "title": "Ondersteuning"
+      "title": "Ondersteuning",
+      "overiewCard": {
+        "total": {
+          "title": "Total Ticket",
+          "bottom": "All time"
+        },
+        "open": {
+          "title": "Open Tickets",
+          "bottom": "Needs attention"
+        },
+        "resolved": {
+          "title": "Resolved",
+          "bottom": "Resolution rate"
+        },
+        "critical": {
+          "title": "Critical Issues",
+          "bottom": "Urgent attention required",
+          "clear": "All clear"
+        }
+      }
     },
     "activityLog": {
       "title": "Activiteitenlogboek"
     },
     "monitoring": {
-      "title": "Monitorings"
+      "title": "Monitoring"
     },
     "login": {
-      "title": "Inloggen"
+      "title": "Inloggen",
+      "newPassowrdTitle": "Nieuw wachtwoord instellen",
+      "inputField": {
+        "inputUserName": {
+          "lable": "Gebruikersnaam",
+          "placeholder": "Gebruikersnaam"
+        },
+        "inputPassowrd": {
+          "lable": "Wachtwoord",
+          "placeholder": "Wachtwoord"
+        },
+        "inputCurrentPassowrd": {
+          "lable": "Huidig wachtwoord",
+          "placeholder": "Huidig wachtwoord"
+        },
+        "inputNewPassowrd": {
+          "lable": "Nieuw wachtwoord",
+          "placeholder": "Voer uw nieuwe wachtwoord in"
+        }
+      },
+      "submitButton": {
+        "static": "Inloggen",
+        "newPassowrd": "Wachtwoord bijwerken en inloggen",
+        "loading": "Bezig met verwerken..."
+      },
+      "help": "hulp?",
+      "certificate": "© 2025 MEdExa Cloud Gezondheidsplatform"
     }
   },
   "metadata": {

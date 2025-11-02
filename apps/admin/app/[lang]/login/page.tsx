@@ -171,7 +171,7 @@
 
 import LoginLayout from "./_components/layout";
 
-export default function LoginPage() {
-  return <LoginLayout />
+export default function LoginPage({params} :{params : any}) {
+  return <LoginLayout params={params}/>
 
 }

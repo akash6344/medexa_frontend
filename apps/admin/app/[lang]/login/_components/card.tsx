@@ -61,8 +61,9 @@ import Image from "next/image"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { LoginForm } from "./form"
 import { LOGOS } from "@/lib/logos"
+import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 
-export function LoginCard() {
+export function LoginCard({dict}:{dict: DictionaryType}) {
   return (
     <div className="relative flex items-center justify-center w-full max-w-[387px]">
       {/* Background Decorative Shape */}
@@ -88,7 +89,7 @@ export function LoginCard() {
           {/* White Login Card */}
           <Card className="pt-6 rounded-3xl shadow-2xl border-none bg-white ">
             <CardContent className="px-8 pb-8">
-              <LoginForm />
+              <LoginForm dict={dict}/>
             </CardContent>
           </Card>
         </div>

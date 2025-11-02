@@ -36,8 +36,17 @@ import Image from "next/image"
 import { IMAGES } from "@/lib/images"
 import { LoginCard } from "./card"
 import { LOGOS } from "@/lib/logos"
+import { getDictionary } from "@/i18n/get-dictionary"
+import { Locale } from "@/i18n/locales"
 
-export default function LoginLayout() {
+export default async function LoginLayout({
+  params,
+}: {
+  params: Promise<{ slug: string; lang: Locale }>
+}) {
+  const { slug, lang } = await params
+  const dict = await getDictionary(lang)
+
   // console.log(IMAGES.illustrationLatest)
   return (
     <div className="w-full min-h-screen flex flex-col md:flex-row">
@@ -149,9 +158,9 @@ export default function LoginLayout() {
               </div>
 
               {/* Text content */}
-              <h4 className="text-3xl font-semibold pt-10">MedExa</h4>
+              <h4 className="text-3xl font-semibold pt-10">{dict?.common.company}</h4>
               <p className="text-lg font-medium text-white/90 max-w-[70%]">
-                Trusted Digital Healthcare Ecosystem
+                {dict?.common.tagline}
               </p>
             </div>
           </div>
@@ -166,7 +175,7 @@ export default function LoginLayout() {
 
       {/* Right Section */}
       <div className="flex-1 flex items-center justify-center p-6">
-        <LoginCard />
+        <LoginCard dict={dict}/>
       </div>
     </div>
   )

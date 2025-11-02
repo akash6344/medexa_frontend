@@ -1,5 +1,7 @@
 {
   "common": {
+    "company": "MedExa",
+    "tagline": "Trusted Digital Healthcare Ecosystem",
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
@@ -16,11 +18,55 @@
     "application": "Dashboard",
     "management": "Management",
     "monitor": "Monitor",
-    "monitoring": "Monitoring"
+    "monitoring": "Monitoring",
+    "signout": "Sign out"
   },
   "pages": {
     "overview": {
-      "title": "Overview"
+      "title": "Overview",
+      "headerCards": {
+        "totalHospitals": {
+          "title": "Total Hospitals",
+          "supportive": "new this month"
+        },
+        "subscriptions": {
+          "title": "Subscriptions",
+          "supportive": "new customers"
+        },
+        "monthlyRevenue": {
+          "title": "Monthly Revenue",
+          "supportive": "vs last month"
+        },
+        "systemUptime": {
+          "title": "System Uptime",
+          "supportive": "downtime this month"
+        },
+        "supportTickets": {
+          "title": "Support Tickets",
+          "supportive": "new this month"
+        }
+      },
+      "salesRevenue": {
+        "title": "Sales & Revenue",
+        "description": "Showing total sales & revenue for the last 6 months",
+        "export": "Export PDF"
+      },
+      "systemUpCard": {
+        "title": "System Up Time",
+        "graphTitle": "System Running",
+        "numberOfUser": "Number of Users",
+        "peakUser": "Peak Users Today"
+      },
+      "recentActivityCard": {
+        "title": "Recent Activity",
+        "description": "Latest operations across hospitals",
+        "button": "View all"
+      },
+      "recentSupportCard": {
+        "title": "Recent Support Tickets",
+        "description": "Latest support requests",
+        "button": "View all"
+      }
     },
     "hospitals": {
       "title": "Hospitals Management",
@@ -32,15 +78,23 @@
         "activeHospitals": "Active Hospitals",
         "onboardNew": "Onboard New",
         "searchPlaceholder": "Search by hospital name",
-        "id": "ID",
-        "hospitalName": "Hospital Name",
-        "email": "H.Email",
-        "phone": "H.Phone",
-        "modules": "Modules",
-        "subscriptionPlan": "Subscription Plan",
-        "billingStatus": "Billing Status",
-        "lastLogin": "Last Login",
-        "action": "Action"
+        "lable": {
+          "id": "ID",
+          "hospitalName": "Hospital Name",
+          "adminName": "Admin Name",
+          "email": "Email",
+          "status": "Status",
+          "action": "Action",
+          "phone": "Phone",
+          "modules": "Modules",
+          "subscriptionPlan": "Subscription Plan",
+          "billingStatus": "Billing Status",
+          "lastLogin": "Last Login"
+        },
+        "action": {
+          "getOnboarding": "Get Onboarded",
+          "edit": "Edit"
+        }
       },
       "information": {
         "title": "Hospital Information",
@@ -53,7 +107,10 @@
       }
     },
     "support": {
-      "title": "Support"
+      "title": "Support",
+      "overiewCard" : {
+
+      }
     },
     "activityLog": {
       "title": "Activity Log"
@@ -62,7 +119,33 @@
       "title": "Monitoring"
     },
     "login": {
-      "title": "Login"
+      "title": "Login",
+      "newPassowrdTitle": "Set New Password",
+      "inputField": {
+        "inputUserName": {
+          "lable": "User Name",
+          "placeholder": "User name"
+        },
+        "inputPassowrd": {
+          "lable": "Passowrd",
+          "placeholder": "Passowrd"
+        },
+        "inputCurrentPassowrd": {
+          "lable": "Current Passowrd",
+          "placeholder": "Current Passowrd"
+        },
+        "inputNewPassowrd": {
+          "lable": "New Password",
+          "placeholder": "Enter your new password"
+        }
+      },
+      "submitButton": {
+        "static": "Login",
+        "newPassowrd": "Update Password & Login",
+        "loading": "Processing..."
+      },
+      "help": "help ?",
+      "certificate": "© 2025 MEdExa Cloud Health Platform"
     }
   },
   "metadata": {

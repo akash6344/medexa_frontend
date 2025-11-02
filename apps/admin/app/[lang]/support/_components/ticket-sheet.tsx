@@ -19,8 +19,10 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import type { SupportTicket, TicketStatus } from "./data"
+import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 
 type Props = {
+  dict : DictionaryType
   open: boolean
   onOpenChange: (v: boolean) => void
   ticket?: SupportTicket | null
@@ -42,6 +44,7 @@ function PriorityBadge({ priority }: { priority: SupportTicket["priority"] }) {
 } // have to be added in single are with same component sturcture now copy paste of the parent 
 
 export function TicketSheet({
+  dict,
   open,
   onOpenChange,
   ticket,

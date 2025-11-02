@@ -590,6 +590,8 @@ import { Button } from "@workspace/ui/components/button";
 import { User, Lock, Eye, EyeOff, Fingerprint } from "lucide-react";
 import { Label } from "@workspace/ui/components/label";
 import { loginUserCognito } from "@/lib/api";
+import { ROUTES } from "@/utils/src/constants/routes";
+import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -599,7 +601,7 @@ const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
-export function LoginForm() {
+export function LoginForm({ dict }: { dict: DictionaryType }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -625,7 +627,7 @@ export function LoginForm() {
           // localStorage.setItem("refresh_token", res.tokens.RefreshToken);
 
           toast.success("Login successful! Redirecting...");
-          window.location.href = "/overview";
+          window.location.href = ROUTES.OVERVIEW;
         }
         if (res.message === "NEW_PASSWORD_REQUIRED") {
           setShowNewPassword(true);
@@ -662,7 +664,7 @@ export function LoginForm() {
         <div className="flex justify-start items-center">
           <Fingerprint className="h-8 w-8 text-green-600" />
           <h2 className="text-center text-2xl font-semibold text-gray-800 ps-3">
-            {showNewPassword ? "Set New Password" : "Login"}
+            {showNewPassword ? dict.pages.login.newPassowrdTitle : dict.pages.login.title}
           </h2>
         </div>
 
@@ -673,13 +675,13 @@ export function LoginForm() {
             name="username"
             render={({ field }) => (
               <FormItem>
-                <Label htmlFor="username">User Name</Label>
+                <Label htmlFor="username">{dict.pages.login.inputField.inputUserName.lable} </Label>
                 <FormControl>
                   <div className="relative">
                     <User className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                     <Input
                       id="username"
-                      placeholder="Username"
+                      placeholder={dict.pages.login.inputField.inputUserName.placeholder}
                       autoComplete="username"
                       {...field}
                       className="pl-10 border-gray-300 focus:border-green-500 focus:ring-green-200 transition-colors"
@@ -699,7 +701,7 @@ export function LoginForm() {
           render={({ field }) => (
             <FormItem>
               <Label htmlFor="password">
-                {showNewPassword ? "Current Password" : "Password"}
+                {showNewPassword ? dict.pages.login.inputField.inputCurrentPassowrd.lable : dict.pages.login.inputField.inputPassowrd.lable }
               </Label>
               <FormControl>
                 <div className="relative">
@@ -707,7 +709,7 @@ export function LoginForm() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Password"
+                    placeholder={ showNewPassword ? dict.pages.login.inputField.inputCurrentPassowrd.lable : dict.pages.login.inputField.inputPassowrd.placeholder}
                     autoComplete="current-password"
                     {...field}
                     className="pl-10 pr-10 border-gray-300 focus:border-green-500 focus:ring-green-200 transition-colors"
@@ -739,14 +741,14 @@ export function LoginForm() {
             name="newPassword"
             render={({ field }) => (
               <FormItem>
-                <Label htmlFor="newPassword">New Password</Label>
+                <Label htmlFor="newPassword">{dict.pages.login.inputField.inputNewPassowrd.lable}</Label>
                 <FormControl>
                   <div className="relative">
                     <Lock className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
                     <Input
                       id="newPassword"
                       type="password"
-                      placeholder="Enter your new password"
+                      placeholder={dict.pages.login.inputField.inputNewPassowrd.placeholder}
                       autoComplete="new-password"
                       {...field}
                       className="pl-10 border-gray-300 focus:border-green-500 focus:ring-green-200 transition-colors"
@@ -766,23 +768,23 @@ export function LoginForm() {
           className="w-full h-11 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition"
         >
           {isPending
-            ? "Processing..."
+            ? dict.pages.login.submitButton.loading
             : showNewPassword
-              ? "Update Password & Login"
-              : "Login"}
+              ? dict.pages.login.submitButton.newPassowrd
+              : dict.pages.login.submitButton.static}
         </Button>
         <div className="text-center mt-2">
           <a
             href="#"
             className="text-sm text-blue-600 hover:underline inline-flex items-center gap-1"
           >
-             Help?
+            {dict.pages.login.help}
           </a>
         </div>
         {/* Footer */}
         {!showNewPassword && (
           <div className="text-center text-xs text-gray-800 mt-4">
-            © 2025 MEdExa Cloud Health Platform
+            {dict.pages.login.certificate}
           </div>
         )}
       </form>

@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { usePathname } from "next/navigation"
 import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 import { Toaster } from "@workspace/ui/components/sonner"
+import { ROUTES } from "@/utils/src/constants/routes"
 
 interface ProvidersProps {
   children: React.ReactNode
@@ -17,7 +18,7 @@ interface ProvidersProps {
 export function Providers({ children, dict }: ProvidersProps) {
   const pathname = usePathname()
   // Check if the path (without locale) is /login
-  const isStandalonePage = pathname.includes("/login")
+  const isStandalonePage = pathname.includes(ROUTES.LOGIN)
   const [queryClient] = React.useState(
     () =>
       new QueryClient({

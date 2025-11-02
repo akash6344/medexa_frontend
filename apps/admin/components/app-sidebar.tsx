@@ -36,6 +36,7 @@ import {
 import { DropdownMenu } from "@workspace/ui/components/dropdown-menu"
 import { logoutCognitoUser } from "@/lib/api"
 import { Button } from "@workspace/ui/components/button"
+import { ROUTES } from "@/utils/src/constants/routes"
 
 interface AppSidebarProps {
   dict: DictionaryType
@@ -47,34 +48,34 @@ export function AppSidebar({ dict }: AppSidebarProps) {
   const items = [
     {
       title: dict.nav.overview,
-      url: ["/overview"],
+      url: [ROUTES.OVERVIEW],
       icon: LayoutDashboard,
     },
     {
       title: dict.nav.hospitals,
       url: [
-        "/hospitals",
-        "/create-hospital",
-        "/onboarding/modules",
-        "/onboarding/payment",
-        "/onboarding/licence-history",
-        "/onboarding/regulatory-docs",
+        ROUTES.HOSPITAL,
+        ROUTES.HOSPITAL_CREATE,
+        ROUTES.HOSPITAL_ONBOARDING_MODULES,
+        ROUTES.HOSPITAL_ONBOARDING_PAYMENT,
+        ROUTES.HOSPITAL_ONBOARDING_LICENCE_HISTORY,
+        ROUTES.HOSPITAL_ONBOARDING_REGULARITY_DOCS,
       ], // multiple URLs
       icon: Hospital,
     },
     {
       title: dict.nav.support,
-      url: ["/support"],
+      url: [ROUTES.SUPPORT],
       icon: Handshake,
     },
     {
       title: dict.nav.activityLog,
-      url: ["/activity-log"],
+      url: [ROUTES.ACTIVITY_LOG],
       icon: Activity,
     },
     {
       title: dict.nav.monitoring,
-      url: ["/monitoring"],
+      url: [ROUTES.MONITORING],
       icon: Monitor,
     },
   ]
@@ -106,7 +107,7 @@ export function AppSidebar({ dict }: AppSidebarProps) {
 
   const handleLogout = () => {
     logoutCognitoUser()
-    window.location.href = "/login" // full page reload
+    window.location.href = ROUTES.LOGIN // full page reload
   }
 
   const groups = [
@@ -237,7 +238,7 @@ export function AppSidebar({ dict }: AppSidebarProps) {
               className="cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
-              Sign out
+              {dict.nav.signout}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

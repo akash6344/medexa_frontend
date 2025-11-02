@@ -16,6 +16,7 @@ import { Button } from "@workspace/ui/components/button"
 import { useState } from "react"
 import { TicketSheet } from "./ticket-sheet"
 import { EyeIcon } from "lucide-react"
+import { Dictionary as DictionaryType } from "@/i18n/get-dictionary"
 
 function StatusBadge({ status }: { status: SupportTicket["status"] }) {
   switch (status) {
@@ -43,7 +44,7 @@ function PriorityBadge({ priority }: { priority: SupportTicket["priority"] }) {
   }
 }
 
-export function SupportTable() {
+export function SupportTable({dict}:{dict : DictionaryType}) {
   const rows = SUPPORT_TICKETS.slice().sort(
     (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
   )
@@ -105,6 +106,7 @@ export function SupportTable() {
         </TableBody>
       </Table>
       <TicketSheet
+        dict = {dict}
         open={open}
         onOpenChange={setOpen}
         ticket={selected}

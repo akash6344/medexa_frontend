@@ -8,7 +8,7 @@ export const Header = () => {
 
   // const handleLogout = () => {
   //   logoutCognitoUser();
-  //   window.location.href = "/login"; // full page reload
+  //   window.location.href = ROUTES.LOGIN; // full page reload
   // };
 
   return (

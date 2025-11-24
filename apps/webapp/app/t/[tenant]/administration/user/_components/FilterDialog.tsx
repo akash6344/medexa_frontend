@@ -1,7 +1,7 @@
 // /app/.../_components/FilterDialog.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { z } from "@workspace/ui/lib/zod";
 import { zodResolver } from "@workspace/ui/lib/zod";
 import { useForm } from "@workspace/ui/hooks/use-form";
@@ -15,9 +15,10 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import { Button } from "@workspace/ui/components/button";
 import { AppDialog } from "@/components/common/app-dialog";
-import { fetchUserRoles } from "./api";
 import { DynamicSelect } from "@/components/common/dynamic-select";
 import { AppSelect } from "@/components/common/app-select";
+import { useQuery } from "@tanstack/react-query";
+import { createRoleApiClient } from "@/lib/api/administration/roles";
 
 const filterSchema = z.object({
   role: z.string().optional(),
@@ -42,15 +43,28 @@ export function FilterDialog({ open, onClose, onApply, isLoading }: FilterDialog
     defaultValues: { role: "", email: "", phone: "", status: "", date: "" },
   });
 
-  const [roleOptions, setRoleOptions] = useState<{ label: string; value: string }[]>([]);
+  const roleApi = createRoleApiClient({});
+
+  /* Fetch roles for filter dropdown */
+  const { data: rolesData } = useQuery({
+    queryKey: ["roles"],
+    queryFn: async () => {
+      const response = await roleApi.getRoles({ limit: 100 });
+      return response.data;
+    },
+  });
+
+  const roleOptions = useMemo(() => {
+    if (!rolesData?.data) return [];
+    return rolesData.data.map((role) => ({
+      label: role.name,
+      value: role.id.toString(),
+    }));
+  }, [rolesData]);
 
   useEffect(() => {
     if (!open) form.reset();
   }, [open, form]);
-
-  useEffect(() => {
-    fetchUserRoles().then((r: any) => setRoleOptions(r));
-  }, []);
 
   const handleApply = (values: FilterSchema) => {
     onApply(values);

@@ -1,12 +1,12 @@
 // /app/.../_components/AddDialog.tsx
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { z } from "@workspace/ui/lib/zod";
-import { zodResolver } from "@workspace/ui/lib/zod";
-import { useForm } from "@workspace/ui/hooks/use-form";
-import { Input } from "@workspace/ui/components/input";
-import { Button } from "@workspace/ui/components/button";
+import { useEffect, useMemo, useState } from "react"
+import { z } from "@workspace/ui/lib/zod"
+import { zodResolver } from "@workspace/ui/lib/zod"
+import { useForm } from "@workspace/ui/hooks/use-form"
+import { Input } from "@workspace/ui/components/input"
+import { Button } from "@workspace/ui/components/button"
 import {
   Form,
   FormField,
@@ -14,77 +14,179 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-} from "@workspace/ui/components/form";
-import { AppDialog } from "@/components/common/app-dialog";
-import { StatusSwitch } from "@/components/common/switch-green";
-import { fetchUserRoles, addUsers } from "./api";
-import { DynamicSelect } from "@/components/common/dynamic-select";
+} from "@workspace/ui/components/form"
+import { AppDialog } from "@/components/common/app-dialog"
+import { StatusSwitch } from "@/components/common/switch-green"
+import { DynamicSelect } from "@/components/common/dynamic-select"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "@workspace/ui/lib/sonner"
+import { createUserApiClient } from "@/lib/api/administration/users"
+import { createRoleApiClient } from "@/lib/api/administration/roles"
+import type { RoleItem } from "@/lib/api/administration/roles"
+import { Check, X } from "lucide-react"
+
+/* Password validation schema */
+const passwordSchema = z
+  .string()
+  .min(8, { message: "Password must be at least 8 characters long." })
+  .refine((p) => /[0-9]/.test(p), {
+    message: "Password must contain at least one number.",
+  })
+  .refine((p) => /[A-Z]/.test(p), {
+    message: "Password must contain at least one uppercase letter.",
+  })
+  .refine((p) => /[^A-Za-z0-9]/.test(p), {
+    message: "Password must contain at least one special character.",
+  })
 
 const itemSchema = z.object({
   role: z.string().min(1, "Role is required"),
+  name: z.string().min(1, "Name is required"),
   email: z.string().email("Enter a valid email"),
   phone: z.string().min(5, "Enter a valid phone"),
-  password: z.string().min(6, "Password must be 6+ chars"),
+  password: passwordSchema,
   status: z.boolean().catch(false),
-});
+})
 
 const formSchema = z.object({
   items: z.array(itemSchema).min(1),
-});
+})
 
-type FormSchema = z.infer<typeof formSchema>;
+type FormSchema = z.infer<typeof formSchema>
 
 interface AddDialogProps {
-  open: boolean;
-  onClose: () => void;
-  mode?: "roles" | "users";
-  onSave?: (data: any[]) => void;
+  open: boolean
+  onClose: () => void
+  mode?: "roles" | "users"
+  onSave?: (data: any[]) => void
 }
 
 export function AddDialog({ open, onClose, onSave }: AddDialogProps) {
+  const queryClient = useQueryClient()
+  const userApi = createUserApiClient({})
+  const roleApi = createRoleApiClient({})
+  const [password, setPassword] = useState("")
+
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      items: [{ role: "", email: "", phone: "", password: "", status: false }],
+      items: [
+        {
+          role: "",
+          name: "",
+          email: "",
+          phone: "",
+          password: "",
+          status: false,
+        },
+      ],
     },
-  });
+  })
 
-  const [roleOptions, setRoleOptions] = useState<{ label: string; value: string }[]>([]);
-  const [loadingRoles, setLoadingRoles] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  // Password validation checks
+  const passwordChecks = {
+    minLength: password.length >= 8,
+    hasNumber: /[0-9]/.test(password),
+    hasUppercase: /[A-Z]/.test(password),
+    hasSpecialChar: /[^A-Za-z0-9]/.test(password),
+  }
+
+  /* Fetch roles for dropdown */
+  const { data: rolesData, isLoading: loadingRoles } = useQuery({
+    queryKey: ["roles"],
+    queryFn: async () => {
+      const response = await roleApi.getRoles({ limit: 100 })
+      return response.data
+    },
+  })
+
+  const roleOptions = useMemo(() => {
+    if (!rolesData?.data) return []
+    return rolesData.data.map((role: RoleItem) => ({
+      label: role.name,
+      value: role.id.toString(),
+    }))
+  }, [rolesData])
+
+  /* Create role map for role_id lookup */
+  const rolesMap = useMemo(() => {
+    const map = new Map<string, number>()
+    if (rolesData?.data) {
+      rolesData.data.forEach((role: RoleItem) => {
+        map.set(role.id.toString(), Number(role.id))
+      })
+    }
+    return map
+  }, [rolesData])
+
+  /* Create user mutation */
+  const createUserMutation = useMutation({
+    mutationFn: async (payload: {
+      email: string
+      name: string
+      password: string
+      phone: string
+      role_id: number
+    }) => {
+      const response = await userApi.createUser(payload)
+      return response.data
+    },
+    onSuccess: () => {
+      toast.success("User created successfully")
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+      if (onSave) onSave([])
+      onClose()
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Failed to create user")
+    },
+  })
 
   useEffect(() => {
-    if (!open) form.reset({ items: [{ role: "", email: "", phone: "", password: "", status: false }] });
-  }, [open, form]);
-
-  useEffect(() => {
-    setLoadingRoles(true);
-    fetchUserRoles()
-      .then((r: any) => setRoleOptions(r))
-      .finally(() => setLoadingRoles(false));
-  }, []);
+    if (!open) {
+      form.reset({
+        items: [
+          {
+            role: "",
+            name: "",
+            email: "",
+            phone: "",
+            password: "",
+            status: false,
+          },
+        ],
+      })
+      setPassword("")
+    }
+  }, [open, form])
 
   const handleSave = async (values: FormSchema) => {
-    setSubmitting(true);
-    try {
-      // map to API shape (API will add createdOn, id, addedBy)
-      const payload = values.items.map((it) => ({
-        role: it.role,
-        email: it.email,
-        phone: it.phone,
-        password: it.password,
-        status: it.status ? "Active" : "Inactive",
-      }));
-      const added = await addUsers(payload);
-      if (onSave) onSave(added);
-    } finally {
-      setSubmitting(false);
-      onClose();
+    const item = values.items[0]
+    const roleId = rolesMap.get(item.role)
+
+    if (!roleId) {
+      toast.error("Please select a valid role")
+      return
     }
-  };
+
+    // Note: API doesn't require name field based on the schema, but we'll use email as name if needed
+    // Based on API spec: { email, name, password, phone, role_id }
+    createUserMutation.mutate({
+      email: item.email,
+      name: item.name,
+      password: item.password,
+      phone: item.phone,
+      role_id: roleId,
+    })
+  }
 
   return (
-    <AppDialog open={open} onClose={onClose} title="Add New User" maxWidth="md:max-w-1xl">
+    <AppDialog
+      open={open}
+      onClose={onClose}
+      title="Add New User"
+      maxWidth="md:max-w-1xl"
+    >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSave)} className="space-y-6">
           <div className="max-h-[60vh] overflow-y-auto py-3">
@@ -100,8 +202,24 @@ export function AddDialog({ open, onClose, onSave }: AddDialogProps) {
                         options={roleOptions}
                         value={field.value}
                         onChange={(v) => field.onChange(v as string)}
-                        placeholder={loadingRoles ? "Loading roles..." : "Select role"}
+                        placeholder={
+                          loadingRoles ? "Loading roles..." : "Select role"
+                        }
                       />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="items.0.name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter name" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -143,9 +261,72 @@ export function AddDialog({ open, onClose, onSave }: AddDialogProps) {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter password" type="password" {...field} />
+                      <Input
+                        placeholder="Enter password"
+                        type="password"
+                        {...field}
+                        onChange={(e) => {
+                          field.onChange(e)
+                          setPassword(e.target.value)
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
+                    {password && (
+                      <div className="mt-2 space-y-1.5">
+                        <p className="text-xs font-medium text-gray-700 mb-2">
+                          Password requirements:
+                        </p>
+                        <div className="space-y-1.5">
+                          <div
+                            className={`flex items-center gap-2 text-xs ${passwordChecks.minLength ? "text-green-600" : "text-gray-500"}`}
+                          >
+                            {passwordChecks.minLength ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <X className="w-3.5 h-3.5" />
+                            )}
+                            <span>At least 8 characters</span>
+                          </div>
+                          <div
+                            className={`flex items-center gap-2 text-xs ${passwordChecks.hasUppercase ? "text-green-600" : "text-gray-500"}`}
+                          >
+                            {passwordChecks.hasUppercase ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <X className="w-3.5 h-3.5" />
+                            )}
+                            <span>At least 1 uppercase letter</span>
+                          </div>
+                          <div
+                            className={`flex items-center gap-2 text-xs ${passwordChecks.hasNumber ? "text-green-600" : "text-gray-500"}`}
+                          >
+                            {passwordChecks.hasNumber ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <X className="w-3.5 h-3.5" />
+                            )}
+                            <span>At least 1 number</span>
+                          </div>
+                          <div
+                            className={`flex items-center gap-2 text-xs ${passwordChecks.hasSpecialChar ? "text-green-600" : "text-gray-500"}`}
+                          >
+                            {passwordChecks.hasSpecialChar ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <X className="w-3.5 h-3.5" />
+                            )}
+                            <span>At least 1 special character</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {!password && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Password must be at least 8 characters with 1 uppercase,
+                        1 number, and 1 special character.
+                      </p>
+                    )}
                   </FormItem>
                 )}
               />
@@ -156,12 +337,21 @@ export function AddDialog({ open, onClose, onSave }: AddDialogProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <div className={`flex items-center gap-3 ${field.value ? "bg-green-50" : "bg-gray-50"} h-9 px-2 rounded-md`}>
+                    <div
+                      className={`flex items-center gap-3 ${field.value ? "bg-green-50" : "bg-gray-50"} h-9 px-2 rounded-md`}
+                    >
                       <span className="text-sm text-red-500">Inactive</span>
                       <FormControl>
-                        <StatusSwitch checked={field.value} onCheckedChange={field.onChange} />
+                        <StatusSwitch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
                       </FormControl>
-                      <span className={`text-sm ${field.value ? "text-green-600" : "text-gray-400"}`}>Active</span>
+                      <span
+                        className={`text-sm ${field.value ? "text-green-600" : "text-gray-400"}`}
+                      >
+                        Active
+                      </span>
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -171,17 +361,26 @@ export function AddDialog({ open, onClose, onSave }: AddDialogProps) {
           </div>
 
           <div className="flex justify-end gap-3 pt-6 border-t">
-            <Button type="button" variant="outline" onClick={onClose} className="text-blue-600 border-blue-500">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="text-blue-600 border-blue-500"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting} className="bg-green-500 hover:bg-green-600 text-white">
-              {submitting ? "Saving..." : "Save"}
+            <Button
+              type="submit"
+              disabled={createUserMutation.isPending}
+              className="bg-green-500 hover:bg-green-600 text-white"
+            >
+              {createUserMutation.isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>
       </Form>
     </AppDialog>
-  );
+  )
 }
 
-export default AddDialog;
+export default AddDialog

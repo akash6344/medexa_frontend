@@ -31,8 +31,6 @@
 // //   return null // no UI
 // // }
 
-
-
 // "use client"
 
 // import { useEffect } from "react"
@@ -81,65 +79,81 @@
 //   return null
 // }
 
-
 "use client"
 
 import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
+import axios from "axios"
 import { useUserStore } from "@/store/useUserStore"
 import { createUserApiClient } from "@/lib/api/administration/user-api-client"
-import { logoutCognitoUser } from "@/app/utils/auth"   // <-- your logout function
+import { logoutCognitoUser } from "@/app/utils/auth"
 import { useLocaleRedirect } from "@/app/utils/redirect"
 
 export function UserLoader() {
-    const router = useRouter()
-    const { redirectToLogin } = useLocaleRedirect()
+  const router = useRouter()
+  const { redirectToLogin } = useLocaleRedirect()
 
+  const setUser = useUserStore((s) => s.setUser)
+  const setLoading = useUserStore((s) => s.setLoading)
 
-    const setUser = useUserStore((s) => s.setUser)
-    const setLoading = useUserStore((s) => s.setLoading)
+  const userApi = createUserApiClient({ authToken: "" })
 
-    const userApi = createUserApiClient({ authToken: "" })
+  const {
+    data: currentUser,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["current-user"],
+    queryFn: async () => {
+      const res = await userApi.getCurrentUser()
+      return res.data.data
+    },
+    retry: false,
+  })
 
-    const {
-        data: currentUser,
-        isLoading,
-        isError,
-        error,
-    } = useQuery({
-        queryKey: ["current-user"],
-        queryFn: async () => {
-            const res = await userApi.getCurrentUser()
-            return res.data.data
-        },
-        retry: false,   // do NOT retry invalid tokens
-    })
+  // Always update loading status
+  useEffect(() => {
+    setLoading(isLoading)
+  }, [isLoading, setLoading])
 
-    // Always update loading status
-    useEffect(() => {
-        setLoading(isLoading)
-    }, [isLoading, setLoading])
+  // On success → save user
+  useEffect(() => {
+    if (currentUser) {
+      setUser(currentUser)
+    }
+  }, [currentUser, setUser])
 
-    // On success → save user
-    useEffect(() => {
-        if (currentUser) {
-            setUser(currentUser)
-        }
-    }, [currentUser, setUser])
+  // On error → only logout on authentication errors (401/403), not on network/404/CORS errors
+  useEffect(() => {
+    if (isError && error) {
+      console.error("User load error:", error)
 
-    // On error → force logout and redirect
-    useEffect(() => {
-        if (isError) {
-            console.error("User load error:", error)
+      // Check if it's an axios error with a response
+      const isAuthError =
+        axios.isAxiosError(error) &&
+        (error.response?.status === 401 || error.response?.status === 403)
 
-            setUser(null)  // clear Zustand user
-            setLoading(false)
+      if (isAuthError) {
+        // Authentication error - user is not authorized, logout and redirect
+        console.warn("Authentication failed, logging out user")
+        setUser(null)
+        setLoading(false)
+        logoutCognitoUser()
+        redirectToLogin()
+      } else {
+        // Network error, 404, CORS, or other non-auth errors - handle gracefully
+        console.warn(
+          "User load failed (non-auth error), keeping user session:",
+          error
+        )
+        setLoading(false)
+        // Don't logout - user might still be authenticated, just API is unavailable
+        // You might want to show an error toast or retry mechanism here
+      }
+    }
+  }, [isError, error, setUser, setLoading, redirectToLogin])
 
-            logoutCognitoUser()      // <-- clear Cognito session
-            redirectToLogin()
-        }
-    }, [isError, error, setUser, setLoading, router])
-
-    return null
+  return null
 }

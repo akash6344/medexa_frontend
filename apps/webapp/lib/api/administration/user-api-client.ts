@@ -69,7 +69,9 @@ class UserApiClient {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         throw new Error(
-          error.response?.data?.message || error.message || "Failed to load user"
+          error.response?.data?.message ||
+            error.message ||
+            "Failed to load user"
         )
       }
       throw error

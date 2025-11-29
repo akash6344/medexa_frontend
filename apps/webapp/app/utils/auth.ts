@@ -1,3 +1,4 @@
+// app/utils/auth.ts 
 import {
   CognitoUser,
   AuthenticationDetails,
@@ -123,6 +124,17 @@ export function logoutCognitoUser(): void {
 
 
 
+// ------------------------------
+// AUTH CHECK
+// ------------------------------
+export async function isAuthenticated(): Promise<boolean> {
+  const token = await getIdToken();
+  return token !== null;
+}
+
+
+
+
 
 
 export function getIdToken(): Promise<string | null> {
@@ -154,3 +166,147 @@ export function getIdToken(): Promise<string | null> {
   });
 }
 
+
+
+
+
+// // app/utils/auth.ts (CLIENT ONLY)
+// "use client";
+
+// import {
+//   CognitoUser,
+//   AuthenticationDetails,
+//   CognitoUserPool,
+//   CognitoUserSession,
+// } from "amazon-cognito-identity-js";
+
+// const poolData = {
+//   UserPoolId: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID!,
+//   ClientId: process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID!,
+// };
+
+// const userPool = new CognitoUserPool(poolData);
+
+// // ------------------------------
+// // LOGIN
+// // ------------------------------
+// export const loginUserCognito = (
+//   email: string,
+//   password: string,
+//   newPassword?: string
+// ) => {
+//   return new Promise<{ success: boolean; message: string; tokens?: any }>(
+//     (resolve, reject) => {
+//       const user = new CognitoUser({ Username: email, Pool: userPool });
+//       const auth = new AuthenticationDetails({ Username: email, Password: password });
+
+//       user.authenticateUser(auth, {
+//         onSuccess: (result) => {
+//           resolve({
+//             success: true,
+//             message: "Login successful",
+//             tokens: {
+//               AccessToken: result.getAccessToken().getJwtToken(),
+//               IdToken: result.getIdToken().getJwtToken(),
+//               RefreshToken: result.getRefreshToken()?.getToken(),
+//             },
+//           });
+//         },
+
+//         onFailure: (err) => reject(err),
+
+//         newPasswordRequired: (attrs) => {
+//           if (!newPassword) {
+//             resolve({ success: false, message: "NEW_PASSWORD_REQUIRED" });
+//             return;
+//           }
+
+//           delete attrs.email_verified;
+//           delete attrs.email;
+
+//           user.completeNewPasswordChallenge(newPassword, attrs, {
+//             onSuccess: (result) => {
+//               resolve({
+//                 success: true,
+//                 message: "Password updated",
+//                 tokens: {
+//                   AccessToken: result.getAccessToken().getJwtToken(),
+//                   IdToken: result.getIdToken().getJwtToken(),
+//                   RefreshToken: result.getRefreshToken()?.getToken(),
+//                 },
+//               });
+//             },
+//             onFailure: reject,
+//           });
+//         },
+//       });
+//     }
+//   );
+// };
+
+// // ------------------------------
+// // REFRESH TOKEN
+// // ------------------------------
+// export function refreshCognitoToken(): Promise<CognitoUserSession> {
+//   return new Promise((resolve, reject) => {
+//     const user = userPool.getCurrentUser();
+//     if (!user) return reject("No current user");
+
+//     user.getSession((err, session : CognitoUserSession | null) => {
+//       if (err || !session) return reject("Invalid session");
+
+//       if (session.isValid()) {
+//         resolve(session);
+//         return;
+//       }
+
+//       const refreshToken = session.getRefreshToken();
+//       if (!refreshToken) return reject("No refresh token");
+
+//       user.refreshSession(refreshToken, (err, newSession) => {
+//         if (err || !newSession) reject(err);
+//         else resolve(newSession);
+//       });
+//     });
+//   });
+// }
+
+// // ------------------------------
+// // GET ID TOKEN (auto refresh)
+// // ------------------------------
+// export function getIdToken(): Promise<string | null> {
+//   return new Promise((resolve) => {
+//     const user = userPool.getCurrentUser();
+//     if (!user) return resolve(null);
+
+//     user.getSession((err, session) => {
+//       if (err || !session) return resolve(null);
+
+//       if (session.isValid()) {
+//         resolve(session.getIdToken().getJwtToken());
+//       } else {
+//         refreshCognitoToken()
+//           .then((newSession) => {
+//             resolve(newSession?.getIdToken().getJwtToken() ?? null);
+//           })
+//           .catch(() => resolve(null));
+//       }
+//     });
+//   });
+// }
+
+// // ------------------------------
+// // AUTH CHECK
+// // ------------------------------
+// export async function isAuthenticated(): Promise<boolean> {
+//   const token = await getIdToken();
+//   return token !== null;
+// }
+
+// // ------------------------------
+// // LOGOUT
+// // ------------------------------
+// export function logoutCognitoUser() {
+//   const user = userPool.getCurrentUser();
+//   if (user) user.signOut();
+// }

@@ -18,6 +18,8 @@ import { User, Lock, Eye, EyeOff, Fingerprint } from "lucide-react"
 import { Label } from "@workspace/ui/components/label"
 import { loginUserCognito } from "@/app/utils/auth"
 import { setAuthCookies } from "@/app/utils/onboarding"
+import { getTenantData } from "@/lib/api/onboarding"
+import { getSubdomainClient } from "@/lib/domain"
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -33,7 +35,11 @@ export function LoginForm() {
   const [isPending, startTransition] = useTransition()
   const params = useParams()
   const router = useRouter()
-  const tenant = params?.tenant as string
+  console.log(params)
+  const tenant = getSubdomainClient() as string
+
+
+
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -84,7 +90,10 @@ export function LoginForm() {
             description: "Redirecting to your dashboard...",
           })
           // Redirect to tenant dashboard
-          router.push(`/dashboard`)
+          const tenantResoponse = await getTenantData(tenant)
+          if (tenantResoponse.status === 'active') router.push(`/${params.lang}/dashboard`)
+          // router.push(`/dashboard`)
+          else router.push(`/${params.lang}/onboarding`)
           setShowNewPassword(false)
         } else if (res.success) {
           // Success but no tokens (shouldn't happen, but handle gracefully)

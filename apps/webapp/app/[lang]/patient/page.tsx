@@ -22,11 +22,6 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { SlidersHorizontal, ChevronsUpDown, MoreVertical } from "lucide-react"
 import { useRouter, useParams } from "next/navigation"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  createPatientsApiClient,
-  type Patient as ApiPatient,
-} from "@/lib/api/patients"
 
 interface Patient {
   id: string
@@ -41,132 +36,115 @@ interface Patient {
   status: "Active" | "Inactive"
 }
 
-// Helper function to calculate age from date of birth
-function calculateAge(dob: string): string {
-  if (!dob) return "N/A"
-  const birthDate = new Date(dob)
-  const today = new Date()
-  let years = today.getFullYear() - birthDate.getFullYear()
-  let months = today.getMonth() - birthDate.getMonth()
-  let days = today.getDate() - birthDate.getDate()
-
-  if (days < 0) {
-    months--
-    const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0)
-    days += lastMonth.getDate()
-  }
-
-  if (months < 0) {
-    years--
-    months += 12
-  }
-
-  return `${years} Year${years !== 1 ? "s" : ""}, ${months} Month${months !== 1 ? "s" : ""}, ${days} Day${days !== 1 ? "s" : ""}`
-}
-
-// Transform API patient to display format
-function transformApiPatientToDisplay(apiPatient: ApiPatient): Patient {
-  const fullName = `${apiPatient.first_name} ${apiPatient.last_name}`.trim()
-  const age = calculateAge(apiPatient.dob)
-
-  return {
-    id: apiPatient.id,
-    name: fullName,
-    patientId: apiPatient.id, // Using ID as patientId, can be updated if API provides patientId
-    dateOfBirth: apiPatient.dob,
-    age,
-    phone: apiPatient.mobile_number || "",
-    email: apiPatient.email || "",
-    gender: (apiPatient.gender === "Male" || apiPatient.gender === "Female"
-      ? apiPatient.gender
-      : "Male") as "Male" | "Female",
-    category: (apiPatient.category === "VIP" ? "VIP" : "Normal") as
-      | "VIP"
-      | "Normal",
-    status: apiPatient.status === "active" ? "Active" : "Inactive",
-  }
-}
-
 export default function ManagePatientsPage() {
   const router = useRouter()
   const params = useParams<{ lang?: string }>()
   const lang = params?.lang || "en"
-  const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
-  const [debouncedSearch, setDebouncedSearch] = useState("")
   const [activeTab, setActiveTab] = useState("registered")
-  const [page, setPage] = useState(1)
-  const [limit] = useState(50)
+  const [patients, setPatients] = useState<Patient[]>([])
+  const [loading, setLoading] = useState(true)
 
-  // Debounce search input
+  // Mock patient data
+  const mockPatients: Patient[] = [
+    {
+      id: "1",
+      name: "Ganguli Rathod",
+      patientId: "PAT-65",
+      dateOfBirth: "1982-06-15",
+      age: "41 Year, 6 Month, 12 Day",
+      phone: "(239) 555-0108",
+      email: "tim.jennings@example.com",
+      gender: "Male",
+      category: "VIP",
+      status: "Active",
+    },
+    {
+      id: "2",
+      name: "Nevaeh Simmons",
+      patientId: "PAT-66",
+      dateOfBirth: "1985-03-22",
+      age: "38 Year, 9 Month, 5 Day",
+      phone: "(319) 555-0115",
+      email: "nevaeh.simmons@example.com",
+      gender: "Female",
+      category: "Normal",
+      status: "Active",
+    },
+    {
+      id: "3",
+      name: "John Doe",
+      patientId: "PAT-67",
+      dateOfBirth: "1990-11-08",
+      age: "33 Year, 1 Month, 19 Day",
+      phone: "(555) 123-4567",
+      email: "john.doe@example.com",
+      gender: "Male",
+      category: "Normal",
+      status: "Active",
+    },
+    {
+      id: "4",
+      name: "Jane Smith",
+      patientId: "PAT-68",
+      dateOfBirth: "1988-07-14",
+      age: "35 Year, 5 Month, 13 Day",
+      phone: "(555) 987-6543",
+      email: "jane.smith@example.com",
+      gender: "Female",
+      category: "VIP",
+      status: "Active",
+    },
+    {
+      id: "5",
+      name: "Robert Johnson",
+      patientId: "PAT-69",
+      dateOfBirth: "1975-12-30",
+      age: "48 Year, 0 Month, 7 Day",
+      phone: "(555) 456-7890",
+      email: "robert.johnson@example.com",
+      gender: "Male",
+      category: "Normal",
+      status: "Active",
+    },
+  ]
+
+  // Simulate API call
   useEffect(() => {
+    setLoading(true)
     const timer = setTimeout(() => {
-      setDebouncedSearch(search)
-      setPage(1) // Reset to first page when search changes
-    }, 500)
+      setPatients(mockPatients)
+      setLoading(false)
+    }, 1200)
 
     return () => clearTimeout(timer)
-  }, [search])
+  }, [])
 
-  // Create API client
-  const patientApi = createPatientsApiClient({})
-
-  // Fetch patients from API
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["patients", activeTab, debouncedSearch, page, limit],
-    queryFn: async () => {
-      const params: {
-        page?: number
-        limit?: number
-        status?: string
-        search?: string
-      } = {
-        page,
-        limit,
-      }
-
-      // Set status based on tab
-      if (activeTab === "registered") {
-        params.status = "active"
-      } else if (activeTab === "incomplete") {
-        // For incomplete, we might need to fetch all and filter client-side
-        // or the API might support a specific status/flag
-        // For now, fetching all patients
-      }
-
-      // Add search if provided
-      if (debouncedSearch) {
-        params.search = debouncedSearch
-      }
-
-      const response = await patientApi.getPatients(params)
-      return response.data
-    },
-  })
-
-  // Transform API patients to display format
-  const patients = useMemo(() => {
-    if (!data?.data) return []
-    return data.data.map(transformApiPatientToDisplay)
-  }, [data])
-
-  // Filter incomplete patients (patients with missing required fields)
+  // Filter patients based on search and tab
   const filteredPatients = useMemo(() => {
-    if (activeTab === "incomplete") {
-      return patients.filter((patient) => {
-        // Consider a patient incomplete if they're missing critical fields
-        return (
-          !patient.name ||
-          !patient.dateOfBirth ||
-          !patient.phone ||
-          !patient.email
-        )
-      })
-    }
-    return patients
-  }, [patients, activeTab])
+    let filtered = patients
 
-  const loading = isLoading
+    // Filter by tab
+    if (activeTab === "incomplete") {
+      // For incomplete, you might filter by missing required fields
+      // For now, returning empty array as mock
+      filtered = []
+    }
+
+    // Filter by search
+    if (search) {
+      const searchLower = search.toLowerCase()
+      filtered = filtered.filter(
+        (patient) =>
+          patient.name.toLowerCase().includes(searchLower) ||
+          patient.patientId.toLowerCase().includes(searchLower) ||
+          patient.email.toLowerCase().includes(searchLower) ||
+          patient.phone.includes(search)
+      )
+    }
+
+    return filtered
+  }, [patients, search, activeTab])
 
   // Get initials for avatar fallback
   const getInitials = (name: string) => {
@@ -270,28 +248,10 @@ export default function ManagePatientsPage() {
               >
                 View
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => router.push(`/${lang}/patient/${row.id}/edit`)}
-              >
+              <DropdownMenuItem onClick={() => console.log("Edit", row.id)}>
                 Edit
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () => {
-                  if (
-                    confirm("Are you sure you want to delete this patient?")
-                  ) {
-                    try {
-                      await patientApi.deletePatient(row.id)
-                      // Invalidate and refetch patients after deletion
-                      queryClient.invalidateQueries({ queryKey: ["patients"] })
-                    } catch (error) {
-                      console.error("Failed to delete patient:", error)
-                      alert("Failed to delete patient. Please try again.")
-                    }
-                  }
-                }}
-                className="text-red-600"
-              >
+              <DropdownMenuItem onClick={() => console.log("Delete", row.id)}>
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -373,9 +333,6 @@ export default function ManagePatientsPage() {
               columns={columns}
               data={filteredPatients}
               loading={loading}
-              error={
-                error ? "Failed to load patients. Please try again." : null
-              }
               striped
             />
           </div>

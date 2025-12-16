@@ -22,6 +22,7 @@ export const ROUTES = {
   DOCTOR_VIEW_ALL: `${DOCTOR_BASE}/dashboard/view-all`,
 
   FRONTOFFICE_DASHBOARD: `${FRONTOFFICE_BASE}/dashboard`,
+  FRONTOFFICE_VIEW_ALL: `${FRONTOFFICE_BASE}/dashboard/view-all`,
 
   // HR
   HR: `${HR}/employee-configuration`,

@@ -1,74 +1,95 @@
 "use client"
 
+import { useRouter, useParams } from "next/navigation"
 import { FormSelect } from "@/components/ui/form-select"
-import { Calendar, Wifi, AlertTriangle, Clock, User } from "lucide-react"
-import { VisitType } from "../page"
+import { PatientVisitType, VisitPurpose } from "../page"
 
 interface VisitTypeSelectorProps {
-  value: VisitType
-  onChange: (value: VisitType) => void
+  patientVisitType: PatientVisitType | null
+  visitPurpose: VisitPurpose | null
+  onPatientVisitTypeChange: (value: PatientVisitType | null) => void
+  onVisitPurposeChange: (value: VisitPurpose | null) => void
 }
 
-const visitTypeOptions = [
-  {
-    value: "procedure",
-    label: "Procedure Appointment",
-    icon: Calendar,
-    iconColor: "text-blue-600",
-  },
-  {
-    value: "teleconsultation",
-    label: "Teleconsultation",
-    icon: Wifi,
-    iconColor: "text-green-600",
-  },
-  {
-    value: "emergency",
-    label: "◆ New Patient Emergency",
-    icon: AlertTriangle,
-    iconColor: "text-orange-600",
-  },
-  {
-    value: "standard",
-    label: "Standard Appointment",
-    icon: Clock,
-    iconColor: "text-blue-600",
-  },
-  {
-    value: "walkin",
-    label: "Walk-in Appointment",
-    icon: User,
-    iconColor: "text-purple-600",
-  },
+const patientVisitTypeOptions = [
+  { value: "appointment", label: "Appointment" },
+  { value: "walkin", label: "Walk In" },
+]
+
+const visitPurposeOptions = [
+  { value: "doctor-consultation", label: "Doctor Consultation" },
+  { value: "follow-up", label: "Follow Up Visit" },
+  { value: "procedure", label: "Procedure Appointment" },
+  { value: "teleconsultation", label: "Teleconsultation" },
+  { value: "emergency", label: "◆ New Patient Emergency" },
+  { value: "multi-doctor-appointment", label: "Multi Doctor Appointment" },
 ]
 
 export function VisitTypeSelector({
-  value,
-  onChange,
+  patientVisitType,
+  visitPurpose,
+  onPatientVisitTypeChange,
+  onVisitPurposeChange,
 }: VisitTypeSelectorProps) {
-  const selectedOption = visitTypeOptions.find((opt) => opt.value === value)
-  const Icon = selectedOption?.icon || Calendar
+  const router = useRouter()
+  const params = useParams<{ lang?: string }>()
+  const lang = params?.lang || "en"
+
+  const handlePatientVisitTypeChange = (value: string) => {
+    if (value === "") {
+      onPatientVisitTypeChange(null)
+      // Clear visit purpose if emergency is not selected
+      if (visitPurpose !== "emergency") {
+        onVisitPurposeChange(null)
+      }
+    } else {
+      onPatientVisitTypeChange(value as PatientVisitType)
+      // Clear visit purpose if emergency was selected
+      if (visitPurpose === "emergency") {
+        onVisitPurposeChange(null)
+      }
+    }
+  }
+
+  const handleVisitPurposeChange = (value: string) => {
+    if (value === "") {
+      onVisitPurposeChange(null)
+    } else {
+      // Redirect to multi-doctor route if multi-doctor-appointment is selected
+      if (value === "multi-doctor-appointment") {
+        router.push(`/${lang}/appointment/multi-doctor`)
+        return
+      }
+      onVisitPurposeChange(value as VisitPurpose)
+      // Clear patient visit type if emergency is selected
+      if (value === "emergency") {
+        onPatientVisitTypeChange(null)
+      }
+    }
+  }
+
+  // Show Patient Visit Type dropdown only if emergency is not selected
+  const showPatientVisitType = visitPurpose !== "emergency"
 
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium">Visit Type</label>
-      <div className="flex items-center gap-2">
-        {selectedOption && (
-          <Icon className={`h-5 w-5 ${selectedOption.iconColor}`} />
-        )}
-        <div className="flex-1">
-          <FormSelect
-            label=""
-            value={value}
-            onValueChange={(val) => onChange(val as VisitType)}
-            placeholder="Select Visit Type"
-            options={visitTypeOptions.map((opt) => ({
-              value: opt.value,
-              label: opt.label,
-            }))}
-          />
-        </div>
-      </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {showPatientVisitType && (
+        <FormSelect
+          label="Patient Visit Type"
+          value={patientVisitType || ""}
+          onValueChange={handlePatientVisitTypeChange}
+          placeholder="Select Patient Visit Type"
+          options={patientVisitTypeOptions}
+        />
+      )}
+      <FormSelect
+        label="Visit Purpose/ Service Type"
+        value={visitPurpose || ""}
+        onValueChange={handleVisitPurposeChange}
+        placeholder="Select Visit Purpose"
+        options={visitPurposeOptions}
+        disabled={showPatientVisitType && !patientVisitType}
+      />
     </div>
   )
 }

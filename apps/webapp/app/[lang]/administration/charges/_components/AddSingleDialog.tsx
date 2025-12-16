@@ -11,18 +11,26 @@ import { AppDialog } from "@/components/common/app-dialog";
 import { StatusSwitch } from "@/components/common/switch-green";
 import { addCategories, addTaxes, addUnits } from "./api";
 
-const schemaName = z.object({ name: z.string().min(1, "Required"), active: z.boolean().catch(false) });
+const schemaName = z.object({ 
+  name: z.string().min(1, "Required"), 
+  description: z.string().optional(),
+  percentage: z.number().min(0).max(100).optional(),
+  active: z.boolean().catch(false) 
+});
 
 export function AddSingleDialog({ open, onClose, mode, onSaved }: any) {
-  const form = useForm({ resolver: zodResolver(schemaName), defaultValues: { name: "", active: false } });
+  const form = useForm({ 
+    resolver: zodResolver(schemaName), 
+    defaultValues: { name: "", description: "", percentage: 0, active: false } 
+  });
 
   useEffect(() => { if (!open) form.reset(); }, [open]);
 
   const handleSave = async (values: any) => {
     if (mode === "category") {
-      await addCategories([{ chargeName: values.name, description: "" , status: values.active ? "Active" : "Inactive" }]);
+      await addCategories([{ chargeName: values.name, description: values.description || "" , status: values.active ? "Active" : "Inactive" }]);
     } else if (mode === "tax") {
-      await addTaxes([{ taxName: values.name, percentage: Number(0), status: values.active ? "Active" : "Inactive" }]);
+      await addTaxes([{ taxName: values.name, percentage: Number(values.percentage) || 0, status: values.active ? "Active" : "Inactive" }]);
     } else if (mode === "unit") {
       await addUnits([{ unit: values.name, status: values.active ? "Active" : "Inactive" }]);
     }
@@ -44,6 +52,34 @@ export function AddSingleDialog({ open, onClose, mode, onSaved }: any) {
               <FormMessage />
             </FormItem>
           )} />
+
+          {mode === "category" && (
+            <FormField name="description" control={form.control} render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl><Input placeholder="Enter description" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+          )}
+
+          {mode === "tax" && (
+            <FormField name="percentage" control={form.control} render={({ field }) => (
+              <FormItem>
+                <FormLabel>Percentage (%)</FormLabel>
+                <FormControl>
+                  <Input 
+                    type="number" 
+                    placeholder="Enter percentage" 
+                    {...field}
+                    onChange={(e) => field.onChange(Number(e.target.value) || 0)}
+                    value={field.value || 0}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+          )}
 
           <FormField name="active" control={form.control} render={({ field }) => (
             <FormItem>

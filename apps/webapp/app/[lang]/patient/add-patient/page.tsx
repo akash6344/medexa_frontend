@@ -10,16 +10,51 @@ import { StatusSwitch } from "@/components/common/switch-green"
 import { UploadCard } from "@/components/common/upload-card"
 import { CancelButton } from "@/components/common/cancel-button"
 import Button from "@/components/ui/button"
-import { CheckCircle2, Calendar, Printer } from "lucide-react"
+import { CheckCircle2, Calendar, Printer, Users } from "lucide-react"
 import { useRouter, useParams } from "next/navigation"
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query"
+import { createPatientsApiClient } from "@/lib/api/patients"
+import { createTenantApiClient } from "@/lib/api/tenant"
+import { createPatientCategoriesApiClient } from "@/lib/api/administration/patient-categories"
+import { getIdToken } from "@/app/utils/auth"
+import { toast } from "@workspace/ui/lib/sonner"
+import { LinkFamilyDialog } from "../_components/LinkFamilyDialog"
 
 export default function AddPatientPage() {
   const router = useRouter()
   const params = useParams<{ lang?: string }>()
   const lang = params?.lang || "en"
+  const queryClient = useQueryClient()
+  const patientApi = createPatientsApiClient({})
   const [isSuccess, setIsSuccess] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [mrn, setMrn] = useState<string>("")
+  const [isLinkFamilyDialogOpen, setIsLinkFamilyDialogOpen] = useState(false)
+
+  // Fetch countries for nationality dropdown
+  const { data: countriesData, isLoading: isLoadingCountries } = useQuery({
+    queryKey: ["countries"],
+    queryFn: async () => {
+      const token = await getIdToken()
+      if (!token) throw new Error("No auth token available")
+      const tenantClient = createTenantApiClient({ authToken: token })
+      const response = await tenantClient.getCountriesList()
+      return response.data.data
+    },
+  })
+
+  // Fetch patient categories for category dropdown
+  const { data: patientCategoriesData, isLoading: isLoadingCategories } =
+    useQuery({
+      queryKey: ["patient-categories"],
+      queryFn: async () => {
+        const categoriesClient = createPatientCategoriesApiClient({})
+        const response = await categoriesClient.getPatientCategories({
+          limit: 100,
+          status: "active",
+        })
+        return response.data.data
+      },
+    })
 
   // Form state
   const [formData, setFormData] = useState({
@@ -74,18 +109,71 @@ export default function AddPatientPage() {
       setFormData((prev) => ({ ...prev, [field]: file }))
     }
 
+  // Create patient mutation
+  const createPatientMutation = useMutation({
+    mutationFn: async (payload: any) => {
+      const response = await patientApi.createPatient(payload)
+      return response.data
+    },
+    onSuccess: (data) => {
+      setMrn(data.data.id)
+      setIsSuccess(true)
+      toast.success("Patient created successfully")
+      queryClient.invalidateQueries({ queryKey: ["patients"] })
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || "Failed to create patient")
+    },
+  })
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSubmitting(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    // Map form data to API payload
+    const payload: any = {
+      category: formData.category || "General",
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      dob: formData.dateOfBirth,
+      gender:
+        formData.gender.charAt(0).toUpperCase() + formData.gender.slice(1),
+      country_id: formData.nationality, // Assuming nationality is country_id
+      blood_group: formData.bloodGroup,
+      civil_id: formData.civilId,
+      passport_number: formData.passportNumber || "",
+      issuing_country_id: formData.issuingCountry || formData.nationality,
+      mobile_number: formData.mobile,
+      alternate_number: formData.alternativePhone || "",
+      email: formData.email || "",
+      emergency_contact: formData.emergencyContact || "",
+      city: formData.city || "",
+      postal_code: formData.postalCode || "",
+      permanent_address: formData.permanentAddress || "",
+      insurance_provider_id: formData.hasInsurance
+        ? formData.insuranceProvider
+        : "",
+      plan_type: formData.hasInsurance ? formData.planType : "",
+      policy_number: formData.hasInsurance ? formData.policyNumber : "",
+      policy_validity: formData.hasInsurance ? formData.policyValidity : "",
+      photo_url: "", // File upload would need separate endpoint
+      insurance_card_url: "", // File upload would need separate endpoint
+      status: "active" as "active" | "inactive",
+    }
 
-    // Generate mock MRN
-    const generatedMrn = `MRN-${Math.floor(Math.random() * 9000) + 1000}`
-    setMrn(generatedMrn)
-    setIsSuccess(true)
-    setIsSubmitting(false)
+    // Remove empty optional fields
+    Object.keys(payload).forEach((key) => {
+      if (
+        payload[key] === "" ||
+        payload[key] === null ||
+        payload[key] === undefined
+      ) {
+        if (key !== "photo_url" && key !== "insurance_card_url") {
+          delete payload[key]
+        }
+      }
+    })
+
+    createPatientMutation.mutate(payload)
   }
 
   const resetForm = () => {
@@ -139,12 +227,24 @@ export default function AddPatientPage() {
     router.push(`/${lang}/appointment/book`)
   }
 
-  // Options for dropdowns
-  const patientCategories = [
-    { value: "inpatient", label: "Inpatient" },
-    { value: "outpatient", label: "Outpatient" },
-    { value: "emergency", label: "Emergency" },
-  ]
+  const handleViewPatient = () => {
+    if (mrn) {
+      router.push(`/${lang}/patient/${mrn}`)
+    }
+  }
+
+  const handleLinkFamily = () => {
+    setIsLinkFamilyDialogOpen(true)
+  }
+
+  // Transform API data to dropdown options
+  const patientCategories = useMemo(() => {
+    if (!patientCategoriesData) return []
+    return patientCategoriesData.map((category) => ({
+      value: category.id,
+      label: category.name,
+    }))
+  }, [patientCategoriesData])
 
   const genders = [
     { value: "male", label: "Male" },
@@ -152,13 +252,13 @@ export default function AddPatientPage() {
     { value: "other", label: "Other" },
   ]
 
-  const nationalities = [
-    { value: "qa", label: "Qatar" },
-    { value: "sa", label: "Saudi Arabia" },
-    { value: "ae", label: "UAE" },
-    { value: "us", label: "United States" },
-    { value: "uk", label: "United Kingdom" },
-  ]
+  const nationalities = useMemo(() => {
+    if (!countriesData) return []
+    return countriesData.map((country) => ({
+      value: String(country.id),
+      label: country.name_en,
+    }))
+  }, [countriesData])
 
   const bloodGroups = [
     { value: "A+", label: "A+" },
@@ -181,13 +281,6 @@ export default function AddPatientPage() {
     { value: "basic", label: "Basic" },
     { value: "premium", label: "Premium" },
     { value: "gold", label: "Gold" },
-  ]
-
-  const cities = [
-    { value: "doha", label: "Doha" },
-    { value: "al-rayyan", label: "Al Rayyan" },
-    { value: "al-wakrah", label: "Al Wakrah" },
-    { value: "al-khor", label: "Al Khor" },
   ]
 
   if (isSuccess) {
@@ -234,16 +327,40 @@ export default function AddPatientPage() {
                   Print ID Card
                 </Button>
                 <Button
-                  onClick={handleBookAppointment}
+                  onClick={handleViewPatient}
                   className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  View Patient
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleBookAppointment}
+                  className="flex items-center gap-2 border-blue-500 text-blue-600 hover:bg-blue-50"
                 >
                   <Calendar className="w-4 h-4" />
                   Book Appointment
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleLinkFamily}
+                  className="flex items-center gap-2 border-green-500 text-green-600 hover:bg-green-50"
+                >
+                  <Users className="w-4 h-4" />
+                  Link Family
                 </Button>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Link Family Dialog */}
+        {mrn && (
+          <LinkFamilyDialog
+            open={isLinkFamilyDialogOpen}
+            onClose={() => setIsLinkFamilyDialogOpen(false)}
+            patientId={mrn}
+          />
+        )}
       </main>
     )
   }
@@ -403,12 +520,11 @@ export default function AddPatientPage() {
                   }
                   placeholder="Enter Emergency Contact"
                 />
-                <FormSelect
+                <FormInput
                   label="City"
                   value={formData.city}
-                  onValueChange={(value) => handleInputChange("city", value)}
+                  onChange={(e) => handleInputChange("city", e.target.value)}
                   placeholder="Enter City"
-                  options={cities}
                 />
                 <FormInput
                   label="Postal Code"
@@ -515,8 +631,10 @@ export default function AddPatientPage() {
             {/* Action Buttons */}
             <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
               <CancelButton onClick={handleCancel} />
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Generating MRN..." : "GENERATE MRN"}
+              <Button type="submit" disabled={createPatientMutation.isPending}>
+                {createPatientMutation.isPending
+                  ? "Creating Patient..."
+                  : "GENERATE MRN"}
               </Button>
             </div>
           </form>

@@ -107,12 +107,15 @@ export function DataTable<T>({
               <TableRow
                 key={index}
                 onClick={() => onRowClick?.(row)}
-                className={`${striped ? "odd:bg-[#F4FAFF] odd:hover:bg-muted/50" : ""
-                  } border-none hover:bg-transparent cursor-default`}
+                className={`${
+                  striped ? "odd:bg-[#F4FAFF] odd:hover:bg-muted/50" : ""
+                } border-none hover:bg-transparent cursor-default`}
               >
                 {columns.map((col) => (
                   <TableCell key={col.key.toString()} className="py-2.5">
-                    {col.render ? col.render(row) : (row[col.key as keyof T] as any)}
+                    {col.render
+                      ? col.render(row)
+                      : (row[col.key as keyof T] as any)}
                   </TableCell>
                 ))}
               </TableRow>

@@ -66,9 +66,7 @@ export function WalkinAppointmentForm() {
         <FormSelect
           label="Doctor"
           value={formData.doctor}
-          onValueChange={(value) =>
-            setFormData({ ...formData, doctor: value })
-          }
+          onValueChange={(value) => setFormData({ ...formData, doctor: value })}
           placeholder="Select Doctor"
           options={doctors}
         />
@@ -123,4 +121,3 @@ export function WalkinAppointmentForm() {
     </div>
   )
 }
-

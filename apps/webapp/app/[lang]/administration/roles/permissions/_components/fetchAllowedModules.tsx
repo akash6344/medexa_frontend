@@ -39,10 +39,10 @@
 // //   return ["administration", ...dynamicKeys];
 // // }
 
-import { getAuthToken, getTenantFromHostname } from "@/app/utils/onboarding";
-import { getTenantId } from "@/lib/api/onboarding";
-import { createTenantApiClient } from "@/lib/api/tenant";
-import { createModulesApiClient } from "@/lib/api/module";
+import { getAuthToken, getTenantFromHostname } from "@/app/utils/onboarding"
+import { getTenantId } from "@/lib/api/onboarding"
+import { createTenantApiClient } from "@/lib/api/tenant"
+import { createModulesApiClient } from "@/lib/api/module"
 
 // export async function fetchAllowedModules() {
 //   const tenantSlug = getTenantFromHostname();
@@ -68,35 +68,32 @@ import { createModulesApiClient } from "@/lib/api/module";
 //   return ["administration", ...dynamicKeys];
 // }
 
-
 export async function fetchAllowedModules() {
-  const tenantSlug = getTenantFromHostname();
+  const tenantSlug = getTenantFromHostname()
   if (!tenantSlug) {
-    return [
-      { id: 0, key: "administration" }
-    ];
+    return [{ id: 0, key: "administration" }]
   }
 
-  const token = await getAuthToken();
-  const tenantId = await getTenantId(tenantSlug);
+  const token = await getAuthToken()
+  const tenantId = await getTenantId(tenantSlug)
 
-  const tenantClient = createTenantApiClient({ authToken: token });
+  const tenantClient = createTenantApiClient({ authToken: token })
 
-  const tenantRes = await tenantClient.getTenantById(tenantId);
-  const tenant = tenantRes.data.data;
+  const tenantRes = await tenantClient.getTenantById(tenantId)
+  const tenant = tenantRes.data.data
 
-  const tenantModules = tenant.tenant_modules || [];
+  const tenantModules = tenant.tenant_modules || []
 
-  const toKey = (name: string) =>
-    name.trim().toLowerCase().replace(/\s+/g, "_");
+  const toKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "_")
 
   const dynamicModules = tenantModules.map((tm: any) => ({
     id: tm.id,
     key: toKey(tm.name_en),
-  }));
+  }))
 
   return [
     { id: 0, key: "administration" },
-    ...dynamicModules
-  ];
+    { id: 2, key: "frontoffice" },
+    ...dynamicModules,
+  ]
 }

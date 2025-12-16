@@ -1,5 +1,3 @@
-
-
 // // export interface PermissionNode {
 // //   key: string;
 // //   label: string;
@@ -43,7 +41,6 @@
 // //     actions: ["view", "create", "edit", "delete", "export_pdf", "import_excel"],
 // //   },
 // // ];
-
 
 // export interface PermissionNode {
 //   key: string;
@@ -212,8 +209,6 @@
 //   },
 // ];
 
-
-
 import {
   Cog,
   Users,
@@ -231,21 +226,21 @@ import {
   BriefcaseBusiness,
   BriefcaseMedical,
   IdCard,
-} from "lucide-react";
+} from "lucide-react"
 
 export interface PermissionNode {
-  key: string;
-  label: string;
-  actions?: string[];
-  children?: PermissionNode[];
+  key: string
+  label: string
+  actions?: string[]
+  children?: PermissionNode[]
 }
 
 export interface MainModule {
-  key: string;
-  id?: Number;
-  label: string;
-  icon?: any;
-  subModules: PermissionNode[];
+  key: string
+  id?: Number
+  label: string
+  icon?: any
+  subModules: PermissionNode[]
 }
 
 export const mainModules: MainModule[] = [
@@ -400,7 +395,14 @@ export const mainModules: MainModule[] = [
       {
         key: "pharmacy",
         label: "Pharmacy Management",
-        actions: ["view", "create", "edit", "delete", "export_pdf", "import_excel"],
+        actions: [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "export_pdf",
+          "import_excel",
+        ],
       },
     ],
   },
@@ -413,12 +415,12 @@ export const mainModules: MainModule[] = [
       {
         key: "lab",
         label: "Laboratory",
-        actions: ["view", "create", "edit", "delete",],
+        actions: ["view", "create", "edit", "delete"],
       },
       {
         key: "radiology",
         label: "Radiology",
-        actions: ["view", "create", "edit", "delete",],
+        actions: ["view", "create", "edit", "delete"],
       },
     ],
   },
@@ -443,7 +445,6 @@ export const mainModules: MainModule[] = [
         label: "Specialisation Management",
         actions: ["view", "create", "edit", "delete", "viewOne"],
       },
-
     ],
   },
   {
@@ -500,18 +501,37 @@ export const mainModules: MainModule[] = [
     icon: Building2,
     subModules: [
       {
-        key: "reception",
-        label: "Reception",
-        actions: ["view", "create", "edit", "delete"],
+        key: "patient",
+        label: "Patient Records",
+        actions: ["view", "create", "edit", "delete", "viewOne"],
       },
       {
-        key: "appointment",
-        label: "Appointment Management",
-        actions: ["view", "create", "edit", "delete", "cancel"],
+        key: "patientRelation",
+        label: "Patient Relation",
+        actions: ["view", "create", "delete"],
+      },
+      {
+        key: "patientCategory",
+        label: "Patient Category",
+        actions: ["view", "create", "edit", "delete", "viewOne"],
+      },
+      {
+        key: "slot",
+        label: "Slot",
+        actions: ["view", "create", "edit", "delete", "viewOne"],
+      },
+      {
+        key: "visit",
+        label: "Visit",
+        actions: ["view", "create", "edit", "delete", "viewOne"],
+      },
+      {
+        key: "storage",
+        label: "Storage",
+        actions: ["create"],
       },
     ],
   },
-
 
   // {
   //   key: "billing",
@@ -588,4 +608,4 @@ export const mainModules: MainModule[] = [
   //     },
   //   ],
   // },
-];
+]

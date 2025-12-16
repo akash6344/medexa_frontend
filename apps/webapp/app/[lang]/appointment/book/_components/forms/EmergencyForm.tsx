@@ -1,15 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { FormSelect } from "@/components/ui/form-select"
 import { FormInput } from "@/components/ui/form-input"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { createDepartmentApiClient } from "@/lib/api/administration/department"
+import { getAuthToken } from "@/app/utils/onboarding"
+import { getIdToken } from "@/app/utils/auth"
 
 export function EmergencyForm() {
   const [patientType, setPatientType] = useState<"adult" | "child">("adult")
   const [formData, setFormData] = useState({
+    department: "",
     fullName: "",
     gender: "",
     age: "",
@@ -19,18 +24,63 @@ export function EmergencyForm() {
     erTeam: "Dr. Nithin Prasad, Nurse Ananya Rao",
     erRoom: "ER Bed 1",
     reasonForVisit: "",
+    parentGuardianMRN: "",
+    weight: "",
   })
+
+  // Auth token state
+  const [authToken, setAuthToken] = useState("")
+
+  // Load auth token on mount
+  useEffect(() => {
+    const loadToken = async () => {
+      try {
+        const token = await getAuthToken()
+        await getIdToken()
+        setAuthToken(token)
+      } catch (error) {
+        console.error("Failed to load auth token:", error)
+      }
+    }
+    loadToken()
+  }, [])
+
+  // Create department API client
+  const departmentClient = useMemo(() => {
+    if (!authToken) return null
+    return createDepartmentApiClient({ authToken })
+  }, [authToken])
+
+  // Fetch departments from API
+  const { data: departmentsData, isLoading: isLoadingDepartments } = useQuery({
+    queryKey: ["departments-dropdown"],
+    queryFn: async () => {
+      if (!departmentClient) throw new Error("API client not initialized")
+      const response = await departmentClient.getDepartments({
+        limit: 100,
+        status: "active",
+      })
+      return response.data
+    },
+    enabled: !!departmentClient,
+  })
+
+  // Transform departments to dropdown options
+  const departmentOptions = useMemo(() => {
+    if (!departmentsData?.data) return []
+    return departmentsData.data
+      .filter((dept) => dept.status === "active")
+      .map((dept) => ({
+        value: dept.id,
+        label: dept.department_name,
+      }))
+  }, [departmentsData])
 
   const genders = [
     { value: "male", label: "Male" },
     { value: "female", label: "Female" },
     { value: "other", label: "Other" },
   ]
-
-  const ages = Array.from({ length: 100 }, (_, i) => ({
-    value: (i + 1).toString(),
-    label: `${i + 1} years`,
-  }))
 
   const modesOfArrival = [
     { value: "ambulance", label: "Ambulance" },
@@ -86,74 +136,90 @@ export function EmergencyForm() {
         </div>
       </div>
 
-      {/* Patient Information */}
+      {/* Patient Personal Details */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-gray-800">
-          Patient Information
-        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormInput
-            label="Full Name"
-            required
-            value={formData.fullName}
-            onChange={(e) =>
-              setFormData({ ...formData, fullName: e.target.value })
-            }
-            placeholder="Enter Full Name *"
-          />
-          <FormSelect
-            label="Gender"
-            required
-            value={formData.gender}
-            onValueChange={(value) =>
-              setFormData({ ...formData, gender: value })
-            }
-            placeholder="Select Gender"
-            options={genders}
-          />
-          <FormSelect
-            label="Age"
-            required
-            value={formData.age}
-            onValueChange={(value) =>
-              setFormData({ ...formData, age: value })
-            }
-            placeholder="Select Age"
-            options={ages}
-          />
-          <FormSelect
-            label="Civil ID"
-            value={formData.civilId}
-            onValueChange={(value) =>
-              setFormData({ ...formData, civilId: value })
-            }
-            placeholder="Select Civil ID"
-            options={[]}
-          />
-          <FormInput
-            label="Phone number"
-            value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
-            }
-            placeholder="Enter Phone number"
-          />
-          <FormSelect
-            label="Mode of Arrival"
-            required
-            value={formData.modeOfArrival}
-            onValueChange={(value) =>
-              setFormData({ ...formData, modeOfArrival: value })
-            }
-            placeholder="Select Emergency ward"
-            options={modesOfArrival}
-          />
+          {/* Left Column */}
+          <div className="space-y-4">
+            <FormSelect
+              label="Department"
+              required
+              value={formData.department}
+              onValueChange={(value) =>
+                setFormData({ ...formData, department: value })
+              }
+              placeholder={
+                isLoadingDepartments
+                  ? "Loading departments..."
+                  : "Select Department"
+              }
+              options={departmentOptions}
+              disabled={isLoadingDepartments}
+            />
+            <FormInput
+              label="Full Name"
+              required
+              value={formData.fullName}
+              onChange={(e) =>
+                setFormData({ ...formData, fullName: e.target.value })
+              }
+              placeholder="Enter Full Name *"
+            />
+            <FormInput
+              label="Age"
+              required
+              value={formData.age}
+              onChange={(e) =>
+                setFormData({ ...formData, age: e.target.value })
+              }
+              placeholder="Enter Age *"
+            />
+            <FormInput
+              label="Phone number"
+              value={formData.phone}
+              onChange={(e) =>
+                setFormData({ ...formData, phone: e.target.value })
+              }
+              placeholder="Enter Phone number"
+            />
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-4">
+            <FormSelect
+              label="Gender"
+              required
+              value={formData.gender}
+              onValueChange={(value) =>
+                setFormData({ ...formData, gender: value })
+              }
+              placeholder="Select Gender"
+              options={genders}
+            />
+            <FormInput
+              label="Civil ID"
+              value={formData.civilId}
+              onChange={(e) =>
+                setFormData({ ...formData, civilId: e.target.value })
+              }
+              placeholder="Enter Civil ID"
+            />
+            <FormSelect
+              label="Mode of Arrival"
+              required
+              value={formData.modeOfArrival}
+              onValueChange={(value) =>
+                setFormData({ ...formData, modeOfArrival: value })
+              }
+              placeholder="Select Mode of Arrival"
+              options={modesOfArrival}
+            />
+          </div>
         </div>
       </div>
 
       {/* ER Assignment */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-gray-800">ER Assignment</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormSelect
             label="Assign ER Team"
@@ -174,6 +240,40 @@ export function EmergencyForm() {
         </div>
       </div>
 
+      {/* Pediatric Emergency Details */}
+      {patientType === "child" && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0">
+              <span className="text-white text-xs font-bold">P</span>
+            </div>
+            <h3 className="text-sm font-semibold text-red-600">
+              Pediatric Emergency Details
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormInput
+              label="Parent/Guardian MRN (if registered)"
+              value={formData.parentGuardianMRN}
+              onChange={(e) =>
+                setFormData({ ...formData, parentGuardianMRN: e.target.value })
+              }
+              placeholder="Enter Parent/Guardian"
+              className="!border-red-300 focus-visible:!border-red-400 focus-visible:!ring-red-400/50"
+            />
+            <FormInput
+              label="Weight (kg) - for medication dosing"
+              value={formData.weight}
+              onChange={(e) =>
+                setFormData({ ...formData, weight: e.target.value })
+              }
+              placeholder="Enter Weight (kg)"
+              className="!border-red-300 focus-visible:!border-red-400 focus-visible:!ring-red-400/50"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Reason for ER Visit */}
       <div className="space-y-2">
         <label className="text-sm font-medium">
@@ -191,4 +291,3 @@ export function EmergencyForm() {
     </div>
   )
 }
-

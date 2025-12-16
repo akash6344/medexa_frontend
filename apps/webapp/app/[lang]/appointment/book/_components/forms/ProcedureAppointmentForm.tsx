@@ -1,11 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { FormSelect } from "@/components/ui/form-select"
 import { FormDate } from "@/components/ui/form-date"
 import { FormInput } from "@/components/ui/form-input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { AvailableSlotGrid } from "../AvailableSlotGrid"
+import { createSlotsApiClient } from "@/lib/api/slots"
+import { mapVisitPurposeToSlotVisitType } from "../../page"
+import type { Slot } from "@/lib/api/slots"
 
 interface ProcedureAppointmentFormProps {
   selectedSlot: string | null
@@ -22,10 +25,68 @@ export function ProcedureAppointmentForm({
     machineRoom: "",
     duration: "20 mins",
     date: "",
+    shift: "",
     nurse: "",
     preparationInstructions: "Patient must remove all metal objects. 6 hours fasting recommended if contrast MRI.",
     visitingPurpose: "",
   })
+
+  const shifts = [
+    { value: "Morning", label: "Morning" },
+    { value: "Evening", label: "Evening" },
+  ]
+
+  const [slots, setSlots] = useState<Slot[]>([])
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false)
+  const [slotsError, setSlotsError] = useState<string | null>(null)
+
+  const slotsApiClient = createSlotsApiClient({})
+
+  useEffect(() => {
+    const fetchSlots = async () => {
+      // Only fetch if all required fields are filled
+      // Note: For procedure, we might need doctorId from another field or use a different approach
+      // For now, we'll require date and shift at minimum
+      if (!formData.date || !formData.shift) {
+        setSlots([])
+        return
+      }
+
+      setIsLoadingSlots(true)
+      setSlotsError(null)
+
+      try {
+        const slotVisitType = mapVisitPurposeToSlotVisitType("procedure")
+        if (!slotVisitType) {
+          setSlots([])
+          setIsLoadingSlots(false)
+          return
+        }
+
+        // Format date to ISO string (YYYY-MM-DD)
+        const dateObj = new Date(formData.date)
+        const isoDate = dateObj.toISOString().split("T")[0]
+
+        const response = await slotsApiClient.getSlots({
+          startDate: isoDate,
+          endDate: isoDate,
+          slotVisitType,
+          shift: formData.shift as "Morning" | "Evening",
+          limit: 100,
+        })
+
+        setSlots(response.data.data)
+      } catch (error) {
+        console.error("Error fetching slots:", error)
+        setSlotsError("Failed to load available slots")
+        setSlots([])
+      } finally {
+        setIsLoadingSlots(false)
+      }
+    }
+
+    fetchSlots()
+  }, [formData.date, formData.shift])
 
   const procedureCategories = [
     { value: "general-medicine", label: "General Medicine" },
@@ -103,6 +164,15 @@ export function ProcedureAppointmentForm({
             placeholder="Select Date"
           />
           <FormSelect
+            label="Shift"
+            value={formData.shift}
+            onValueChange={(value) =>
+              setFormData({ ...formData, shift: value })
+            }
+            placeholder="Select Shift"
+            options={shifts}
+          />
+          <FormSelect
             label="Nurse"
             value={formData.nurse}
             onValueChange={(value) =>
@@ -132,9 +202,11 @@ export function ProcedureAppointmentForm({
 
       {/* Available Slots */}
       <AvailableSlotGrid
-        slots={[]}
+        slots={slots}
         selectedSlot={selectedSlot}
         onSlotSelect={onSlotSelect}
+        isLoading={isLoadingSlots}
+        error={slotsError}
       />
 
       {/* Visiting Purpose */}

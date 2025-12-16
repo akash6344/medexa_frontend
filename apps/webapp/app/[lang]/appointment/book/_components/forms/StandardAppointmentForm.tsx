@@ -1,19 +1,28 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { FormSelect } from "@/components/ui/form-select"
 import { FormDate } from "@/components/ui/form-date"
 import { FormInput } from "@/components/ui/form-input"
 import { AvailableSlotGrid } from "../AvailableSlotGrid"
+import { createSlotsApiClient } from "@/lib/api/slots"
+import { createDepartmentApiClient } from "@/lib/api/administration/department"
+import { getAuthToken } from "@/app/utils/onboarding"
+import { getIdToken } from "@/app/utils/auth"
+import { mapVisitPurposeToSlotVisitType } from "../../page"
+import type { Slot } from "@/lib/api/slots"
 
 interface StandardAppointmentFormProps {
   selectedSlot: string | null
   onSlotSelect: (slot: string) => void
+  visitPurpose?: "doctor-consultation" | "follow-up"
 }
 
 export function StandardAppointmentForm({
   selectedSlot,
   onSlotSelect,
+  visitPurpose = "doctor-consultation",
 }: StandardAppointmentFormProps) {
   const [formData, setFormData] = useState({
     department: "",
@@ -23,12 +32,53 @@ export function StandardAppointmentForm({
     visitingPurpose: "",
   })
 
-  const departments = [
-    { value: "general-medicine", label: "General Medicine" },
-    { value: "cardiology", label: "Cardiology" },
-    { value: "dermatology", label: "Dermatology" },
-    { value: "pediatrics", label: "Pediatrics" },
-  ]
+  // Auth token state
+  const [authToken, setAuthToken] = useState("")
+
+  // Load auth token on mount
+  useEffect(() => {
+    const loadToken = async () => {
+      try {
+        const token = await getAuthToken()
+        await getIdToken()
+        setAuthToken(token)
+      } catch (error) {
+        console.error("Failed to load auth token:", error)
+      }
+    }
+    loadToken()
+  }, [])
+
+  // Create department API client
+  const departmentClient = useMemo(() => {
+    if (!authToken) return null
+    return createDepartmentApiClient({ authToken })
+  }, [authToken])
+
+  // Fetch departments from API
+  const { data: departmentsData, isLoading: isLoadingDepartments } = useQuery({
+    queryKey: ["departments-dropdown"],
+    queryFn: async () => {
+      if (!departmentClient) throw new Error("API client not initialized")
+      const response = await departmentClient.getDepartments({
+        limit: 100,
+        status: "active",
+      })
+      return response.data
+    },
+    enabled: !!departmentClient,
+  })
+
+  // Transform departments to dropdown options
+  const departmentOptions = useMemo(() => {
+    if (!departmentsData?.data) return []
+    return departmentsData.data
+      .filter((dept) => dept.status === "active")
+      .map((dept) => ({
+        value: dept.id,
+        label: dept.department_name,
+      }))
+  }, [departmentsData])
 
   const doctors = [
     { value: "doctor-1", label: "Dr. Rohan Mehta" },
@@ -37,11 +87,65 @@ export function StandardAppointmentForm({
   ]
 
   const shifts = [
-    { value: "morning", label: "Morning" },
-    { value: "afternoon", label: "Afternoon" },
-    { value: "evening", label: "Evening" },
-    { value: "night", label: "Night" },
+    { value: "Morning", label: "Morning" },
+    { value: "Evening", label: "Evening" },
   ]
+
+  const [slots, setSlots] = useState<Slot[]>([])
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false)
+  const [slotsError, setSlotsError] = useState<string | null>(null)
+
+  const slotsApiClient = createSlotsApiClient({})
+
+  useEffect(() => {
+    const fetchSlots = async () => {
+      // Only fetch if all required fields are filled
+      if (
+        !formData.doctor ||
+        !formData.date ||
+        !formData.shift ||
+        !visitPurpose
+      ) {
+        setSlots([])
+        return
+      }
+
+      setIsLoadingSlots(true)
+      setSlotsError(null)
+
+      try {
+        const slotVisitType = mapVisitPurposeToSlotVisitType(visitPurpose)
+        if (!slotVisitType) {
+          setSlots([])
+          setIsLoadingSlots(false)
+          return
+        }
+
+        // Format date to ISO string (YYYY-MM-DD)
+        const dateObj = new Date(formData.date)
+        const isoDate = dateObj.toISOString().split("T")[0]
+
+        const response = await slotsApiClient.getSlots({
+          doctorId: formData.doctor,
+          startDate: isoDate,
+          endDate: isoDate,
+          slotVisitType,
+          shift: formData.shift as "Morning" | "Evening",
+          limit: 100, // Get more slots
+        })
+
+        setSlots(response.data.data)
+      } catch (error) {
+        console.error("Error fetching slots:", error)
+        setSlotsError("Failed to load available slots")
+        setSlots([])
+      } finally {
+        setIsLoadingSlots(false)
+      }
+    }
+
+    fetchSlots()
+  }, [formData.doctor, formData.date, formData.shift, visitPurpose])
 
   return (
     <div className="space-y-6">
@@ -53,16 +157,17 @@ export function StandardAppointmentForm({
           onValueChange={(value) =>
             setFormData({ ...formData, department: value })
           }
-          placeholder="Select Department"
-          options={departments}
+          placeholder={
+            isLoadingDepartments ? "Loading departments..." : "Select Department"
+          }
+          options={departmentOptions}
+          disabled={isLoadingDepartments}
         />
         <FormSelect
           label="Doctor"
           required
           value={formData.doctor}
-          onValueChange={(value) =>
-            setFormData({ ...formData, doctor: value })
-          }
+          onValueChange={(value) => setFormData({ ...formData, doctor: value })}
           placeholder="Select Doctor"
           options={doctors}
         />
@@ -75,9 +180,7 @@ export function StandardAppointmentForm({
         <FormSelect
           label="Shift"
           value={formData.shift}
-          onValueChange={(value) =>
-            setFormData({ ...formData, shift: value })
-          }
+          onValueChange={(value) => setFormData({ ...formData, shift: value })}
           placeholder="Select Shift"
           options={shifts}
         />
@@ -85,9 +188,11 @@ export function StandardAppointmentForm({
 
       {/* Available Slots */}
       <AvailableSlotGrid
-        slots={[]}
+        slots={slots}
         selectedSlot={selectedSlot}
         onSlotSelect={onSlotSelect}
+        isLoading={isLoadingSlots}
+        error={slotsError}
       />
 
       {/* Visiting Purpose */}
@@ -102,4 +207,3 @@ export function StandardAppointmentForm({
     </div>
   )
 }
-

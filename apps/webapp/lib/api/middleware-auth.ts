@@ -164,6 +164,7 @@ export async function getTenantStatus(
   authToken: string
 ): Promise<string | null> {
   try {
+    console.log("next",process.env.NEXT_PUBLIC_BASE_API_URI)
     const baseUrl = process.env.NEXT_PUBLIC_BASE_API_URI ?? ""
     const tenantClient = createTenantApiClient({ authToken, baseUrl })
     const response = await tenantClient.getTenantById(tenantId)

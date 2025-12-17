@@ -44,7 +44,7 @@ export function TenantStatusGuard({ children }: { children: React.ReactNode }) {
         // 2. Get tenant from hostname
         const tenant = getTenantFromHostname()
         if (!tenant) {
-          window.location.href = "/error/no-tenant"
+          // window.location.href = "/error/no-tenant"
           return
         }
 
@@ -54,12 +54,12 @@ export function TenantStatusGuard({ children }: { children: React.ReactNode }) {
           tenantId = await getTenantId(tenant)
         } catch (error) {
           console.error("Failed to get tenant ID:", error)
-          window.location.href = "/error/no-tenant"
+          // window.location.href = "/error/no-tenant"
           return
         }
 
         if (!tenantId) {
-          window.location.href = "/error/no-tenant"
+          // window.location.href = "/error/no-tenant"
           return
         }
 

@@ -79,6 +79,10 @@ class TenantApiClient {
 
   constructor(config: ApiConfig) {
     this.baseUrl = config.baseUrl ?? process.env.NEXT_PUBLIC_BASE_API_URI ?? ""
+    // Debug: Log the base URL being used (only in development)
+    if (process.env.NODE_ENV === "development") {
+      console.log("[TenantApiClient] Using baseUrl:", this.baseUrl || "(empty - check NEXT_PUBLIC_BASE_API_URI)")
+    }
     this.authToken = config.authToken
   }
 

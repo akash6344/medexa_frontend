@@ -10,6 +10,13 @@ function getTenantFromHost(host?: string | null): string | null {
   const hostname = host.split(":")[0]
   if (!hostname) return null
 
+  // Allow localhost in development mode - use default tenant
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    // In development, allow localhost with a default tenant
+    // You can change this to a specific tenant slug if needed
+    return process.env.NEXT_PUBLIC_DEFAULT_TENANT || "dev"
+  }
+
   // Apex domain (domain.com) - no tenant
   if (hostname === BASE_DOMAIN) return null
 
